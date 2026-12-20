@@ -1,0 +1,96 @@
+{
+  "revision": 7,
+  "topics": [
+    {
+      "name": "桌面智能助手",
+      "includeAny": [
+        "桌面智能体",
+        "语音控制电脑",
+        "computer use",
+        "desktop agent"
+      ],
+      "weight": 1.2
+    },
+    {
+      "name": "实时语音",
+      "includeAny": [
+        "双工语音",
+        "full duplex voice"
+      ],
+      "weight": 1
+    }
+  ],
+  "sources": [
+    {
+      "name": "Apple 官方动态",
+      "url": "https://developer.apple.com/news/rss/",
+      "entries": 149,
+      "inBatch": 4
+    },
+    {
+      "name": "Microsoft 官方动态",
+      "url": "https://blogs.microsoft.com/feed/",
+      "entries": 10,
+      "inBatch": 0
+    },
+    {
+      "name": "Google 官方动态",
+      "url": "https://blog.google/innovation-and-ai/technology/ai/rss/",
+      "entries": 20,
+      "inBatch": 9
+    },
+    {
+      "name": "OpenAI 官方动态",
+      "url": "https://openai.com/news/rss.xml",
+      "entries": 1479,
+      "inBatch": 22
+    }
+  ],
+  "scannedAt": "2026-12-20T02:18:22.469Z",
+  "inputCount": 35,
+  "sourceOnly": true,
+  "matches": [
+    "Skydive",
+    "GPT-Live-1.2"
+  ],
+  "selection": {
+    "sourceId": "news-openai",
+    "rank": 17,
+    "url": "https://openai.com/index/meet-skydive",
+    "observed": "2026-12-20T02:18:17.260Z",
+    "published": "2026-12-14T18:00:00.000Z",
+    "baseline": true,
+    "key": "531675468cda9dcc6be6999d9c5ae07f381ff5e166d4ba066761707e87b8b2cd"
+  },
+  "versions": [
+    {
+      "status": "published",
+      "at": "2026-12-20T02:18:35.350Z",
+      "revision": "r-cd2330523245f57f76fb8cf5",
+      "queries": [
+        "DeepSeek Search · OpenAI Skydive official demo video platform release system requirements lang:en · 相关性 · p1",
+        "DeepSeek Search · OpenAI Skydive alternatives comparison open source 桌面智能助手 lang:en · 相关性 · p1",
+        "GitHub · \"Skydive\" in:description · stars · p1"
+      ],
+      "model": "deepseek-flash",
+      "materials": 25
+    },
+    {
+      "status": "published",
+      "at": "2026-12-20T02:20:49.059Z",
+      "revision": "r-4a7a104e75e9343b372f7298",
+      "queries": [
+        "DeepSeek Search · OpenAI Skydive official demo video platform release system requirements lang:en · 相关性 · p1",
+        "DeepSeek Search · OpenAI Skydive alternatives comparison open source 桌面智能助手 lang:en · 相关性 · p1",
+        "GitHub · \"Skydive\" in:description · stars · p1"
+      ],
+      "model": "deepseek-flash",
+      "materials": 27
+    }
+  ],
+  "notification": {
+    "title": "[P1] Skydive 实时桌面代理：Windows 已上线，开源替代需补安全与可测性",
+    "body": "OpenAI 于 12 月 18 日将 Skydive 扩展至 Windows，Mac 需 macOS 26。建议以开源 MVP 补齐跨平台、可审计与可复跑验收，勿把入口当实测。",
+    "url": "http://127.0.0.1:4173/reports/live-8611c4eed558b8fd98a5b43a/revisions/r-4a7a104e75e9343b372f7298"
+  }
+}

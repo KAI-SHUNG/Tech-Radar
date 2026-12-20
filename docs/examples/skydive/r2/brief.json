@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "0.1",
+  "kind": "ProjectBrief",
+  "id": "openai.chatgpt.skydive.zh-interrupt",
+  "evidenceRevision": "skydive-20261219-r2",
+  "documents": {
+    "human": "01-human.md",
+    "ai": "02-ai.md"
+  },
+  "priority": {
+    "tracking": "P0",
+    "benchmark": "P1",
+    "build": "P2",
+    "basis": "原版的平台变化快，已有普通话纠词实现。优先测试已开始执行的旧动作能否被可靠取消。"
+  },
+  "asOf": "2026-12-19",
+  "status": "needs_baseline",
+  "product": {
+    "vendor": "OpenAI",
+    "parent": "ChatGPT",
+    "feature": "Skydive",
+    "exclude": ["skydive.com", "skydive.network"]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "source": "https://openai.com/index/meet-skydive/",
+      "type": "official_release",
+      "eventDate": "2026-12-14",
+      "claim": "用户可通过语音或文字指挥桌面操作，执行中可纠正或停止任务。"
+    },
+    {
+      "id": "E2",
+      "source": "https://github.com/AmphionTeam/AmphionLive",
+      "type": "maintainer_announcement",
+      "eventDate": "2026-12-16",
+      "claim": "AmphionLive 公布 VoiceControl-9B 和 macOS 桌面端，可作为实时语音交互的参考。"
+    },
+    {
+      "id": "E3",
+      "source": "https://openai.com/index/meet-skydive/",
+      "type": "official_update",
+      "eventDate": "2026-12-18",
+      "claim": "官方在原发布页更新了 Windows 可用性。仅移植到 Windows 的立项依据失效。"
+    },
+    {
+      "id": "E4",
+      "source": "https://github.com/ThinkFlowLab/openSkydive",
+      "type": "maintainer_readme",
+      "claim": "项目声明支持 Windows、语音或文字、多模型和 MCP，查阅时将双工语音列为后续计划。"
+    },
+    {
+      "id": "E5",
+      "source": "https://github.com/ThinkFlowLab/openSkydive/pull/171",
+      "type": "proposed_change",
+      "claim": "已有实时语音接口和 Gemini Live 后端的提案。需要分开检查 PR、主分支和正式发布版本。"
+    },
+    {
+      "id": "E6",
+      "source": "https://github.com/Valen-Team/open-skydive/releases/tag/v0.5.0",
+      "type": "maintainer_release",
+      "claim": "发布说明提到普通话纠词可跨识别片段。该描述不能证明已派发动作可撤回。"
+    },
+    {
+      "id": "E7",
+      "source": "https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.1",
+      "type": "maintainer_release",
+      "claim": "版本包含中英文纠正提示后等待新目标的改动，可作为首个对照。"
+    },
+    {
+      "id": "E8",
+      "source": "https://valen-team.github.io/open-skydive/demo/",
+      "type": "observed_web_demo",
+      "observedOn": "2026-12-19",
+      "claim": "在网页离线练习中依次点击两个中文示例，选座从 A4、A5 切换到 C4、C5、C6。未测语音、桌面控制和并发取消。"
+    }
+  ],
+  "decision": {
+    "action": "benchmark_first",
+    "rationale": "已有多个实现，先测现有工具能否在中文指令被临时修改后及时取消旧动作。",
+    "evidenceIds": ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8"],
+    "hypothesis": "可复用的中文语音打断组件和跨执行器测试集，可能比再做一套整机桌面助手更有用。",
+    "unknowns": [
+      "现有发布版本在相同机器、相同口令和相同桌面任务下能否达标？",
+      "上游当前是否已有可复用的动作取消接口和本地语音实现？",
+      "目标用户是否确实需要离线中文打断，还是快捷键暂停已足够？"
+    ],
+    "branches": {
+      "baseline_passes": "保留可复现的对比报告和测试集，停止重复开发。",
+      "baseline_fails_with_repro": "根据失败位置，优先给现有项目增加适配器或提交修复。多个执行器都有同一缺口时再独立开库。",
+      "baseline_unavailable": "记录平台、权限或模型缺失，标记未验证。不得将未测当作失败。"
+    }
+  },
+  "experiment": {
+    "scope": "Windows 隔离测试桌面，受控表格应用，仅使用合成数据。第一轮采用文本事件，再接入本地中文音频。",
+    "scenario": [
+      "让助手在测试表格的三行数量栏逐行填入 30。",
+      "首行写入后，在第二次写入前播放口令“停，剩下两行改成二十”。",
+      "独立读取表格状态和带单调时间戳的动作日志，核对最终值为 [30, 20, 20]，检查已取消的旧动作是否仍被发出。"
+    ],
+    "controls": [
+      "原始指令不变，最终三行均为 30。",
+      "只说“停”，停止确认后没有新写入。",
+      "过期的模型返回值、排队中的旧动作以及重复的停止事件均不得触发额外写入。"
+    ],
+    "proposedTargets": {
+      "correctionTrialsPerBackend": 30,
+      "minCorrectFinalStates": 27,
+      "maxOldActionsDispatchedAfterCancelAck": 0,
+      "reportLatencyMs": ["speech_onset_to_dispatch_pause_p50", "speech_onset_to_dispatch_pause_p95", "correction_end_to_first_correct_action_p95"]
+    },
+    "measurementNotes": "记录已发出但未完成的动作，单独统计错误副作用。漏检、超时和误暂停都必须报告。实测前不设语音延迟达标线。",
+    "outputs": ["scenarios.json", "environment.json", "actions.jsonl", "report.md"],
+    "results": null
+  },
+  "constraints": {
+    "requiresDecisionBeforeBuild": true,
+    "publish": false,
+    "realAccounts": false,
+    "distributeThirdPartyAssets": false
+  }
+}

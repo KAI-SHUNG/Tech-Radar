@@ -1,0 +1,28 @@
+{
+  "name": "tech-radar",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24.12.0"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "node --test test/*.test.ts",
+    "build": "tsc --noEmit",
+    "check:deps": "node scripts/check-boundaries.ts",
+    "test:browser": "node test/browser.ts"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "ipaddr.js": "^2.5.0",
+    "lucide": "^0.577.0",
+    "markdown-it": "^14.1.1"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.1.2",
+    "@types/node": "^24.0.0",
+    "playwright": "^1.56.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,26 @@
+article{padding:32px 4.8% 55px;line-height:1.92;color:#364554;overflow-wrap:anywhere}
+article h1,article h2,article h3,article strong{color:var(--ink)}
+article h1{font-size:clamp(24px,2.1vw,32px);line-height:1.43;letter-spacing:-.7px;margin-bottom:16px}
+article h2{font-size:22px;letter-spacing:-.4px;line-height:1.45;margin:38px 0 14px;padding-top:26px;border-top:1px solid var(--line)}
+article h3{font-size:17px;margin:24px 0 11px}
+article strong{font-weight:650}
+article p,article ol,article ul{margin:0 0 18px}
+article ol,article ul{padding-left:23px}
+article li{margin:8px 0}
+article a{color:var(--teal);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#abd9d1}
+article a:hover{color:#004e46;text-decoration-color:currentColor}
+.shortcuts{display:flex;flex-wrap:wrap;gap:9px;margin:19px 0 28px}
+.shortcut{display:inline-flex;align-items:center;gap:5px;font-size:13px;background:#f1f8f7;padding:5px 11px;border-radius:7px;color:#007969;font-weight:550;text-decoration:none}
+.shortcut:hover{background:#dbf4ed}
+article code{font: .89em/1.65 Consolas,monospace;color:#145f58;background:#ebf5f4;padding:2px 5px;border-radius:4px}
+article pre{border-radius:10px;background:#10262f;overflow:auto;padding:20px}
+article pre code{color:#daecef;background:transparent;padding:0}
+.scroll-table{overflow-x:auto;margin:20px 0;border:1px solid #dfe7e9;border-radius:10px}
+article table{border-spacing:0;text-align:left;width:100%;min-width:610px;font-size:14px;line-height:1.75}
+article td,article th{padding:14px 17px;vertical-align:top}
+article th{background:#f5f8f9;color:#435463;font-size:13px;font-weight:600}
+article td{border-top:1px solid var(--line)}
+article td:first-child{width:21%;color:var(--ink);font-weight:550}
+article td:nth-child(2){min-width:145px}
+article tr:hover td{background:#f9fbfc}
+@media(max-width:820px){article{font-size:15px;padding:23px 18px 32px}article h1{font-size:23px}article h2{font-size:20px}.scroll-table{overscroll-behavior-inline:contain}article td,article th{padding:11px 13px}.shortcuts{gap:6px}.shortcut{font-size:12px;padding:5px 8px}}

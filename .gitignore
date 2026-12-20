@@ -1,0 +1,46 @@
+# Local credentials and per-machine settings
+.env
+.env.*
+!.env.example
+!.env.*.example
+.npmrc
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Radar state, journals and backups
+/.data/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.log
+*.bak
+
+# Dependencies, build output and test artifacts
+node_modules/
+dist/
+build/
+coverage/
+.cache/
+*.tsbuildinfo
+/.test-output/
+/test-results/
+/playwright-report/
+/blob-report/
+
+# Keep the documented public run alongside the examples
+/docs/runs/*
+!/docs/runs/2026-12-20-skydive/
+
+# Editor and OS state
+.idea/
+.vscode/
+*.swp
+*.tmp
+.DS_Store
+Thumbs.db
+Desktop.ini
