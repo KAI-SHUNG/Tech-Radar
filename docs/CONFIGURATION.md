@@ -4,11 +4,15 @@
 
 ## 自动发现与补查
 
+默认主题「科技新品与重大更新」关注新能力、成本、效率、性能和可用性。只填写关注说明、关闭主动搜索、订阅公开官方源并在发现页启用自动调研，就能发现事先不知道名字或方向的产品。开启关键词主动搜索时至少提供一个关键词。主题预览仅运行本地词表和排除规则，不调用模型。
+
+已有配置可以从「雷达设置 → ＋ 开放发现主题」创建草稿，按需修改说明和预选的公开官方来源。保存后会按新规则重筛回看窗口内的公告，可能消耗日配额。每篇公告只需符合其绑定的任一有效主题，排除词按主题单独生效。若有全局排除需求，应在所有相关主题配置排除词。
+
 「发现 → 监控与通知设置」可将 OpenAI、Google、Microsoft、Apple 的公开 RSS 模板复制到来源配置，绑定启用的主题。已存在的地址、名称或 ID 跳过。模板不会在重启时复原。可独立设置官方标记、发布方、地址、主题、绑定权重、轮询周期和开关。新建主题需勾选绑定。来源轮询与自动调研分开启停。回滚主题与来源时保留当前监控和通道授权。
 
-自动调研默认关闭。启用后，每轮从有效订阅的公开官方来源取近 1–30 天内含发布时间的最新证据，默认回看 7 天，排除停用、带认证、排除词命中、过期和非 HTTPS 条目。每批最多 60 条，按语义匹配和权重选入 1 个直接相关的产品，保存其余命中。候选产品名必须能在送审原文中找到。规则与输入不变时不重复筛选。关键词搜索历史、报告样例均不送入此流程。
+自动调研默认关闭。启用后，每轮从有效订阅的公开官方来源取近 1–30 天内含发布时间的最新证据，默认回看 7 天，排除停用、带认证、排除词命中、过期和非 HTTPS 条目。每批最多 60 条，按语义匹配和权重自动选入最多 1 个尚未建单的事件。其余语义命中保留在「候选项目 → 相关性通过」，可查看依据或手动选入。候选产品名必须能在送审原文中找到。规则与输入不变时不重复筛选。关键词搜索历史、报告样例均不送入此流程。
 
-一次筛选 1 次模型调用，选中后最多 2 次网页检索、1 次仓库检索、1 次报告生成。深度补查和筛选计入共享日配额。启用后按 1–720 小时的间隔复核已发布项目，默认 24 小时，也可手动立即补查。原页、来源摘要或演示入口变化时重发一对版本。仅搜索片段变动不触发更新。任务、证据快照、模型输出、筛选和投递记录存放在本地 `.data/work.sqlite`，报告版本与发布事件保存在 `.data/reports.sqlite`。取消任务会阻止迟到结果发布，已发出的请求仍可能计费。
+一次筛选 1 次模型调用，选中后最多 2 次网页检索、1 次仓库检索、1 次报告生成。深度补查和筛选计入共享日配额。可选网页补查不会花掉最后一次共享调用，给报告生成留出余量。启用后按 1–720 小时的间隔复核已发布项目，默认 24 小时，也可手动立即补查。原页、来源摘要或演示入口变化时重发一对版本。仅搜索片段变动不触发更新。任务、证据快照、模型输出、筛选和投递记录存放在本地 `.data/work.sqlite`，报告版本与发布事件保存在 `.data/reports.sqlite`。取消任务会阻止迟到结果发布，已发出的请求仍可能计费。
 
 ## 网页操作
 
@@ -34,47 +38,49 @@ F06 在「发现」页编辑各注册服务日配额，0 表示关闭，变更�
 
 ```json
 {
-  "revision": 12,
+  "revision": 1,
   "topics": [
     {
-      "id": "desktop",
-      "name": "桌面智能助手",
-      "includeAny": ["桌面智能体", "语音控制电脑", "computer use", "desktop agent"],
-      "excludeAny": ["招聘", "招聘会", "job opening"],
-      "languages": ["zh", "en"],
-      "weight": 1.2,
-      "enabled": true,
-      "search": {"enabled": true, "everyMinutes": 60, "providerId": "web"}
-    },
-    {
-      "id": "voice",
-      "name": "实时语音",
-      "includeAny": ["双工语音", "full duplex voice"],
+      "name": "科技新品与重大更新",
+      "description": "不限技术方向。关注能解决具体问题、让新任务成为可能，或明显改善成本、效率、性能或可用性的产品首发和重大更新。说明谁可以用它完成什么，以及相比以往改变了什么。排除纯宣传、活动和常规维护。",
+      "includeAny": [],
+      "aliases": [],
       "excludeAny": [],
-      "languages": ["zh", "en"],
+      "languages": [
+        "zh",
+        "en"
+      ],
       "weight": 1,
       "enabled": true,
-      "search": {"enabled": false}
+      "search": {
+        "enabled": false,
+        "everyMinutes": 60,
+        "providerId": "web"
+      },
+      "id": "launches"
     }
   ],
   "sources": [
     {
       "id": "vendor-news",
       "name": "示例厂商公告",
-      "publisher": "示例厂商",
-      "official": true,
+      "category": "公告",
       "adapter": "feed",
+      "official": true,
+      "enabled": true,
       "endpoint": "https://news.example.org/feed.xml",
+      "publisher": "示例厂商",
       "pollMinutes": 5,
-      "enabled": true
+      "credentialRef": ""
     }
   ],
   "bindings": [
-    {"topicId": "desktop", "sourceId": "vendor-news", "enabled": true, "weight": 1},
-    {"topicId": "voice", "sourceId": "vendor-news", "enabled": true, "weight": 0.8}
-  ],
-  "searchProviders": [
-    {"id": "web", "adapter": "searxng", "endpoint": "https://search.example.org/", "enabled": true}
+    {
+      "sourceId": "vendor-news",
+      "topicId": "launches",
+      "enabled": true,
+      "weight": 1
+    }
   ]
 }
 ```

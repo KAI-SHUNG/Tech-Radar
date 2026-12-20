@@ -11,7 +11,8 @@ import { routes } from '../src/web/routes.ts'
 import { server } from '../src/web/server.ts'
 import {configuration} from '../src/application/config.ts'
 import {configStore} from '../src/adapters/configStore.ts'
-import {seed,examples} from '../src/adapters/configSeed.ts'
+import {seed,examples} from './legacy-config.ts'
+import {openTopic} from '../src/adapters/configSeed.ts'
 import {simulated} from '../src/adapters/simulated.ts'
 import {collection} from '../src/application/collection.ts'
 import {discovery} from '../src/application/discovery.ts'
@@ -38,7 +39,7 @@ try {
       const ratings=Object.fromEntries(axes.flatMap(a=>a.criteria.map(([key])=>[key,{score:null,refs:[],reason:'材料不足'}])))
       return {ratings,summary:'评审摘要',same:[1],decision:'独立事件'}
     }}})
-    const host=server(reader(store,store.notice),paths,probe,configuration(db,examples,simulated),monitor)
+    const host=server(reader(store,store.notice),paths,probe,configuration(db,examples,simulated,[],openTopic),monitor)
     host.listen(port,'127.0.0.1')
     await once(host,'listening')
     try{
@@ -147,6 +148,17 @@ try {
       await p.getByLabel('实时语音').check()
       await click('保存并生效')
       await p.getByText('已生效 · v7').waitFor()
+      await click('关注主题')
+      await click('＋ 开放发现主题')
+      assert.equal(await p.getByLabel('中英文关键词').inputValue(),'')
+      assert(!await p.getByLabel('主动搜索').isChecked())
+      await p.getByLabel('关注说明').fill('关注明显减少资源消耗的新品，不限行业')
+      await click('预览变更')
+      await p.getByText(/待官方公告语义筛选/).first().waitFor()
+      await click('保存并生效')
+      await p.getByText('已生效 · v8').waitFor()
+      assert.equal(db.get().topics[0].description,'关注明显减少资源消耗的新品，不限行业')
+      assert(db.get().bindings.some(b=>b.topicId===db.get().topics[0].id&&b.sourceId==='vendor-news'))
       const old=await context.request.get(paths.link(data.at(-1)!))
       assert.equal(old.status(),200)
       const forbidden=await context.request.post(paths.origin+paths.config,{data:{}})

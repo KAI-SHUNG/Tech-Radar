@@ -28,11 +28,11 @@ function impact(snapshot:Snapshot){
     ...warnings.map(t=>'无有效发现路径 · '+t.name)
   ]
 }
-export function configuration(store:Versions,examples:string[],probe:ConnectionTest,refs:string[]=[]){
+export function configuration(store:Versions,examples:string[],probe:ConnectionTest,refs:string[]=[],openTopic?:typeof topicDefaults){
   function state(){
     const current=store.get()
     const health=Object.fromEntries(current.sources.map(s=>[s.id,store.health(s)]))
-    return {current,health,history:store.history(),defaults:{topics:topicDefaults,sources:sourceDefaults,binding:bindingDefaults},
+    return {current,health,history:store.history(),defaults:{topics:topicDefaults,openTopic,sources:sourceDefaults,binding:bindingDefaults},
       examples,adapters,refs,impact:impact(current)}
   }
   function save(next:Snapshot,note:string){

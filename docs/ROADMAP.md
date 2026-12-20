@@ -146,7 +146,7 @@ Harness 负责维护会话、调用模型、选工具、改代码和处理失败
 
 ### 推荐的接入顺序
 
-当前只走 API。默认用 [DeepSeek Search](https://api-docs.deepseek.com/zh-cn/guides/search/) 返回结构化结果，与 GitHub 仓库检索并行。TypeScript 服务控制查询、预算、合并、重试与审计。F07 通过受限 HTTPS 读取正文，结合网页和仓库元数据，用模型 API 生成双文档。F08 在现有主题与官方订阅组合上先做语义筛选，确认原文产品名后才允许按产品名补查。自动发现验收单列发布时刻、首次观测、基线标记、命中来源、筛选和版本记录。基线回溯不计入实时延迟。搜索和推理分别注册，可替换不同厂商。缺密钥或服务失败时独立记录，其他渠道继续。保留 AgentRunner 接口，运行时不装配 Harness，不启动 CLI。下列方式仅为未来扩展。
+当前只走 API。默认用 [DeepSeek Search](https://api-docs.deepseek.com/zh-cn/guides/search/) 返回结构化结果，与 GitHub 仓库检索并行。TypeScript 服务控制查询、预算、合并、重试与审计。F07 通过受限 HTTPS 读取正文，结合网页和仓库元数据，用模型 API 生成双文档。F08 从公开官方公告辨认有证据的新品和能力更新，再对照用户的关注说明。允许无关键词的开放主题，定向关注可以与之并存。所有语义命中都可在候选列表查阅，确认原文产品名后才允许按产品名补查。自动发现验收单列发布时刻、首次观测、基线标记、命中来源、筛选和版本记录。基线回溯不计入实时延迟。搜索和推理分别注册，可替换不同厂商。缺密钥或服务失败时独立记录，其他渠道继续。保留 AgentRunner 接口，运行时不装配 Harness，不启动 CLI。下列方式仅为未来扩展。
 
 1. **用 [acpx](https://github.com/openclaw/acpx) 验证多家工具。** 它提供无界面 ACP 客户端，可选 Codex、Claude Code、Gemini CLI、OpenCode 等，支持一次性任务、会话和 NDJSON 事件。需要分别准备相应客户端或适配器和认证。项目仍在 1.0 之前，锁定版本且只在适配层解析其输出。
 2. **想精细控制交互时接 [ACP TypeScript SDK](https://github.com/agentclientprotocol/typescript-sdk)。** [OpenCode](https://opencode.ai/docs/acp/) 可用 `opencode acp`，[Codex ACP](https://github.com/agentclientprotocol/codex-acp) 和 [Claude Agent ACP](https://github.com/agentclientprotocol/claude-agent-acp) 有专门适配器。记录协议版本，逐项探测能力。ACP 处理客户端与编码 Agent 的会话，MCP 提供可调用的工具和资源。

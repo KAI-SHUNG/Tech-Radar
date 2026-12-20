@@ -38,6 +38,10 @@ export function gather(read:ReadPage,web:SearchProvider,repos:SearchProvider):Ga
     }else gaps.push('原页无法解析，保留来源摘要。')
     const pages:Material[]=sources.filter(s=>s.kind==='支持文档').slice(0,2)
     responses.forEach((r,i)=>{
+      if(r.status==='rejected'&&r.reason instanceof Error&&r.reason.message.startsWith('配额')){
+        gaps.push(searches[i].kind+'补查受配额或限流限制。')
+        return
+      }
       if(r.status==='rejected'||!r.value.length){gaps.push(searches[i].kind+'补查无有效结果。');return}
       for(const row of r.value.slice(0,8)){
         add(row)

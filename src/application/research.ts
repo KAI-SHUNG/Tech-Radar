@@ -12,11 +12,14 @@ type RecordData={lead:Lead,reportId:string,dossier?:Dossier,fingerprint?:string,
 export function research(p:ResearchPorts){
   const q=queue(p.db,p.clock)
   const controllers=new Map<string,AbortController>()
-  function enqueue(lead:Lead,trigger:string){
+  function schedule(lead:Lead,trigger:string){
     const reportId='live-'+p.digest(lead.url)
     const id='study-'+p.digest([reportId,trigger])
-    q.create('study',id,{lead,reportId})
-    return id
+    return {id,created:q.create('study',id,{lead,reportId})}
+  }
+  function enqueue(lead:Lead,trigger:string){return schedule(lead,trigger).id}
+  function enqueueFirst(items:{lead:Lead,key:string}[]){
+    return items.find(item=>schedule(item.lead,item.key).created)
   }
   function cancel(id:string,retry=false){
     const task=p.db.get(id)
@@ -83,6 +86,6 @@ export function research(p:ResearchPorts){
       for(const job of p.db.all('study').reverse())if(['queued','retry','running'].includes(job.status)&&job.next<=p.clock())await run(job.id)
     }finally{running=false}
   }
-  return {enqueue,cancel,records,pump,run}
+  return {enqueue,enqueueFirst,cancel,records,pump,run}
 }
 export type Research=ReturnType<typeof research>

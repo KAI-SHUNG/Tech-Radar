@@ -58,7 +58,7 @@ export function automation(root,{auto,revision,topics},node,refresh,time){
   root.replaceChildren(title)
   for(const scan of scans.slice(0,2)){
     const summary=Object.entries(scan.counts).map(([name,n])=>name+' '+n+' 条').join(' · ')
-    root.append(node('p',[time(scan.at),summary,scan.detail||'筛选中'].join(' · ')))
+    root.append(node('p',[time(scan.at),summary,scan.detail||'筛选中',scan.names?.length>1?'全部命中 · '+scan.names.join('、'):''].filter(Boolean).join(' · ')))
   }
   root.append(panel)
 }

@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {configuration} from '../src/application/config.ts'
 import {configStore} from '../src/adapters/configStore.ts'
-import {seed,examples} from '../src/adapters/configSeed.ts'
+import {seed,examples} from './legacy-config.ts'
 import {simulated} from '../src/adapters/simulated.ts'
 import {plan} from '../src/domain/sources.ts'
 

@@ -12,7 +12,8 @@ function words(items:string[]){
 }
 export function topic(id:string,t:Topic):Topic{
   const includeAny=words(t.includeAny), languages=words(t.languages)
-  requireValid(includeAny.length,'至少填写一个关键词')
+  requireValid(includeAny.length||!t.search?.enabled,'主动搜索至少填写一个关键词。只订阅公告时可关闭主动搜索。')
+  requireValid(includeAny.length||t.description?.trim(),'无关键词时请填写关注说明')
   requireValid(languages.length && languages.every(v=>/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(v)),'请填写语言代码，例如 zh、en')
   return {id,name:label(t.name,'主题名称'),description:label(t.description,'说明',true),
     includeAny,languages,aliases:words(t.aliases),excludeAny:words(t.excludeAny),
@@ -30,7 +31,7 @@ export function topicPreview(t:Topic,samples:string[]){
   const queries=t.enabled&&t.search.enabled?t.languages.map(language=>({language,terms,exclude:t.excludeAny,everyMinutes:t.search.everyMinutes})):[]
   const reasons=samples.map(sample=>{
     const {excluded,hit}=match(t,sample)
-    return !t.enabled?'已暂停':excluded?'排除 · '+excluded:hit?'命中 · '+hit:'未命中'
+    return !t.enabled?'已暂停':excluded?'排除 · '+excluded:hit?'命中 · '+hit:!terms.length?'待官方公告语义筛选':'未命中'
   })
   return {queries,reasons}
 }

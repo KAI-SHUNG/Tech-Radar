@@ -43,7 +43,8 @@ function field(parent,obj,key,title,type='text',wide=false){
   parent.append(label)
 }
 function topicFields(f){
-  field(f,draft,'description','说明','text',true)
+  field(f,draft,'description','关注说明 · 描述产品能解决的问题或带来的改变','lines',true)
+  f.append(node('p','只按说明筛选官方公告时，关闭主动搜索即可留空关键词。排除词仍生效。','wide muted'))
   field(f,draft,'includeAny','中英文关键词 · 逗号分隔','list',true)
   field(f,draft,'aliases','别名','list')
   field(f,draft,'excludeAny','排除词','list')
@@ -89,9 +90,9 @@ async function change(action,extra={}){
     if(action==='apply')showPreview(data.preview)
   }catch(e){feedback(e.message,true)}
 }
-function render(row){
+function render(row,initialLinks){
   draft=structuredClone(row||state.defaults[kind])
-  links=structuredClone(state.current.bindings.filter(b=>(kind==='topics'?b.topicId:b.sourceId)===draft.id))
+  links=structuredClone(initialLinks??state.current.bindings.filter(b=>(kind==='topics'?b.topicId:b.sourceId)===draft.id))
   feedback('')
   $('#revision').textContent='当前版本 v'+state.current.revision
   const tabs=$('#tabs')
@@ -99,6 +100,12 @@ function render(row){
   for(const [id,title] of Object.entries(names))tabs.append(button(title,()=>{kind=id;render(state.current[id][0])},id===kind?'active':''))
   const list=$('#items')
   list.replaceChildren(button('＋ 新建'+names[kind],()=>render(),'primary'))
+  if(kind==='topics'&&state.defaults.openTopic)list.append(button('＋ 开放发现主题',()=>{
+    const selected=state.current.sources.filter(s=>s.enabled&&s.official&&!s.credentialRef)
+      .map(s=>({...state.defaults.binding,sourceId:s.id}))
+    render(state.defaults.openTopic,selected)
+    feedback('已预选公开官方来源。可编辑说明和订阅，保存后生效。请在发现页启用自动调研。')
+  }))
   for(const entry of state.current[kind]){
     const b=button(entry.name,()=>render(entry),entry.id===draft.id?'selected':'')
     b.append(node('small',entry.enabled?'已启用':'已暂停'))

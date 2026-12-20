@@ -15,7 +15,8 @@ function identity(e:Signal){
   return 'event:'+norm(e.title.replace(/^(转载|转发|repost)[:： ]+/i,''))
 }
 type Reason={topic:string,keyword:string,weight:number,detail:string}
-export function rank(cfg:Config,items:Input[]){
+type Finding={topicId?:string,sourceKey?:string,name:string,reason:string}
+export function rank(cfg:Config,items:Input[],findings?:ReadonlyMap<string,readonly Finding[]>){
   const groups=new Map<string,{evidence:Input[],matches:Map<string,Reason>}>()
   const latest=new Set<string>()
   for(const e of items){
@@ -24,6 +25,8 @@ export function rank(cfg:Config,items:Input[]){
     latest.add(current)
     const src=cfg.sources.find(s=>s.id===e.run.sourceId)
     if(e.run.sourceId&&(!src?.enabled||sourceKey(src)!==e.run.key))continue
+    const found=src?.official&&!src.credentialRef?findings?.get(e.key):undefined
+    const semantic=found?.filter(f=>f.sourceKey===e.run.key)??[]
     const id=identity(e)
     const group=groups.get(id)||{evidence:[] as Input[],matches:new Map<string,Reason>()}
     const quick=e.run.topicId==='quick'
@@ -41,16 +44,18 @@ export function rank(cfg:Config,items:Input[]){
       const result=match(t,e.title+' '+e.text)
       if(result.excluded)continue
       const indirect=!src&&e.run.term&&[...t.includeAny,...t.aliases].includes(e.run.term)
-      const keyword=result.hit||(indirect&&e.review?.verdict==='relevant'?'语义相关 · '+e.run.term:
+      const finding=semantic.find(f=>f.topicId===t.id)
+      const keyword=result.hit||(finding?'公告语义匹配':'')||(indirect&&e.review?.verdict==='relevant'?'语义相关 · '+e.run.term:
         indirect&&e.run.field==='readme'?'README 检索 · '+e.run.term:
         indirect&&e.run.field==='capability'?'能力关联 · 待核查':'')
       if(!keyword)continue
       relevant=true
       const weight=t.weight*(binding?.weight??1)
-      if(weight>(group.matches.get(t.name)?.weight??-1))group.matches.set(t.name,{topic:t.name,keyword,weight,detail:'订阅权重 '+weight})
+      if(weight>(group.matches.get(t.name)?.weight??-1))group.matches.set(t.name,{topic:t.name,keyword,weight,detail:finding?.reason||'订阅权重 '+weight})
     }
     if(!relevant)continue
-    group.evidence.push(e)
+    const primary=semantic[0]
+    group.evidence.push(primary?{...e,product:primary.name,review:{verdict:'relevant',reason:primary.reason}}:e)
     groups.set(id,group)
   }
   return [...groups].map(([id,g])=>{

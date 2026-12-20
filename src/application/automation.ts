@@ -61,12 +61,28 @@ export function automation(p:{versions:Versions,db:WorkStore,clock:()=>number,di
     cfg.revision++
     requireValid(p.versions.append(cfg,'监控与通知 · '+input.action+' '+id),'版本冲突，请刷新')
   }
+  function rulesFor(cfg:Snapshot){return p.digest([cfg.topics,cfg.bindings,cfg.sources])}
+  function completed(rules:string){
+    return p.db.all('scan').filter(t=>t.status==='complete').map(t=>t.payload as Scan).filter(s=>s.rules===rules)
+  }
+  function findings(cfg:Snapshot){
+    const index=new Map<string,Lead[]>()
+    for(const scan of completed(rulesFor(cfg))){
+      for(const {key,lead} of scan.matches||[]){
+        const rows=index.get(key)??[]
+        if(!rows.some(l=>l.topicId===lead.topicId))rows.push(lead)
+        index.set(key,rows)
+      }
+    }
+    return index
+  }
   function state(){
     const cfg=p.versions.get()
     return {settings:cfg.monitoring||defaults,templates:p.templates.map(s=>s.publisher),priorities,...p.outbox.state(),
       scans:p.db.all('scan').slice(0,8).map(({payload,status,detail,at})=>{
         const {counts,matches}=payload as Scan
-        return {counts,status,detail,at,names:matches?.map(m=>m.lead.name)}
+        const names=matches?.filter((m,i)=>matches.findIndex(x=>x.key===m.key)===i).map(m=>m.lead.name)
+        return {counts,status,detail,at,names}
       })}
   }
   async function tick(){
@@ -80,9 +96,8 @@ export function automation(p:{versions:Versions,db:WorkStore,clock:()=>number,di
       if(!['published','unchanged'].includes(r.status)||!authorized(cfg,r.lead)||p.clock()-r.at<policy.hours*3600000)continue
       p.studies.enqueue({...r.lead,config:cfg.revision},'recheck-'+r.id)
     }
-    const rules=p.digest([cfg.topics,cfg.bindings,cfg.sources])
-    const done=new Set(p.db.all('scan').filter(t=>t.status==='complete'&&(t.payload as Scan).rules===rules)
-      .flatMap(t=>(t.payload as Scan).keys))
+    const rules=rulesFor(cfg)
+    const done=new Set(completed(rules).flatMap(s=>s.keys))
     const batch=officialBatch(cfg,p.journal.evidence(),p.clock(),policy.days,done)
     if(!batch.length)return
     const keys=batch.map(b=>b.e.key),id='scan-'+p.digest([rules,keys])
@@ -100,14 +115,13 @@ export function automation(p:{versions:Versions,db:WorkStore,clock:()=>number,di
       const matches=await screen(p.model,cfg,batch)
       lease.check()
       if(p.versions.get().revision!==cfg.revision){lease.finish('retry','配置已变更',payload,15000);return}
-      const first=matches[0]
-      if(first)p.studies.enqueue(first.lead,first.key)
-      lease.finish('complete',first?'已选入 '+first.lead.name:'无直接匹配',{...payload,matches})
+      const first=p.studies.enqueueFirst(matches)
+      lease.finish('complete',first?'已选入 '+first.lead.name:matches.length?'匹配项已有调研任务':'无直接匹配',{...payload,matches})
     }catch(e){
       const detail=e instanceof Error&&/^(配额|未配置|筛选)/.test(e.message)?e.message:'筛选失败'
       lease.finish('retry',detail,payload,Math.min(3600000,300000*lease.attempt))
     }
   }
-  return {change,state,tick}
+  return {change,state,tick,findings}
 }
 export type Automation=ReturnType<typeof automation>

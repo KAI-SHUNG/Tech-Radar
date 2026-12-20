@@ -34,7 +34,7 @@ export function discovery(store:Versions,journal:SearchJournal,collection:Collec
   function candidates(){
     const cfg=store.get()
     const selected=new Set(journal.selected())
-    return assessed(rank(cfg,journal.evidence()),journal.judgments(),judge?.name)
+    return assessed(rank(cfg,journal.evidence(),auto?.findings(cfg)),journal.judgments(),judge?.name)
       .map((c,i)=>({...c,position:i+1,chosen:selected.has(c.id)}))
   }
   function state(){

@@ -10,7 +10,7 @@ import { routes } from './web/routes.ts'
 import { aiRoutes } from './application/ai.ts'
 import { configuration } from './application/config.ts'
 import { configStore } from './adapters/configStore.ts'
-import { seed,examples } from './adapters/configSeed.ts'
+import { seed,examples,openTopic } from './adapters/configSeed.ts'
 import {collection,connection} from './application/collection.ts'
 import {sourceAdapter} from './adapters/source.ts'
 import {publicHttp} from './adapters/publicHttp.ts'
@@ -47,7 +47,7 @@ console.log('AI routes',ai.status)
 const versions=configStore('.data/settings.sqlite',seed)
 const adapter=sourceAdapter(publicHttp,name=>({host:process.env[name+'_HOST']||'',token:process.env[name]||''}))
 const config=configuration(versions,examples,connection(adapter),
-  Object.keys(process.env).filter(k=>/^RADAR_SOURCE_[A-Z0-9_]+$/.test(k)&&!!process.env[k+'_HOST']))
+  Object.keys(process.env).filter(k=>/^RADAR_SOURCE_[A-Z0-9_]+$/.test(k)&&!!process.env[k+'_HOST']),openTopic)
 const journal=sqliteJournal('.data/discovery.sqlite')
 const backends=[
   {provider:deepseek(key),daily:env.quota('RADAR_DEEPSEEK_DAILY',24),review:ai.status.modelRegistered?reviewer(ai.model()):undefined,
@@ -58,7 +58,7 @@ const work=workStore('.data/work.sqlite')
 const limits=budget(versions,journal)
 const inference=limits.model(backends[0],{infer:(input,signal)=>ai.model().infer(input,signal)})
 const studies=research({db:work,reports:store,probe:probe.check,clock:Date.now,digest,
-  gather:gather(pageReader(publicHttp),limits.search(backends[0]),limits.search(backends[1])),
+  gather:gather(pageReader(publicHttp),limits.search(backends[0],1),limits.search(backends[1])),
   model:inference,name:modelName,authorize:l=>authorized(versions.get(),l)})
 const publicPaths=routes(env.value('RADAR_PUBLIC_URL')||paths.origin)
 const outbox=delivery({db:work,clock:Date.now,digest,versions,reports:store,records:studies.records,
