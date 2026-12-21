@@ -3,7 +3,7 @@ import {sourceKey,type Config} from './sources.ts'
 import {legacyRelevant} from './relevance.ts'
 
 export type Verdict={verdict:'relevant'|'unrelated'|'uncertain'|'unavailable',reason:string}
-export type Signal={title:string,url:string,text:string,published?:string,owner?:string,product?:string,event?:string,tags?:string[],license?:string,review?:Verdict}
+export type Signal={title:string,url:string,text:string,published?:string,author?:string,discussion?:string,owner?:string,product?:string,event?:string,tags?:string[],license?:string,review?:Verdict}
 type Input=Signal & {key:string,observed:number,seen:number,rank:number,baseline:boolean,
   run:{key?:string,topicId?:string,sourceId?:string,query?:string,label:string,revision:number,term?:string,sort?:string,page?:number,field?:string,contextId?:string,intent?:string}}
 const norm=(s:string)=>s.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]+/gu,' ').trim()
@@ -25,7 +25,7 @@ export function rank(cfg:Config,items:Input[],findings?:ReadonlyMap<string,reado
     latest.add(current)
     const src=cfg.sources.find(s=>s.id===e.run.sourceId)
     if(e.run.sourceId&&(!src?.enabled||sourceKey(src)!==e.run.key))continue
-    const found=src?.official&&!src.credentialRef?findings?.get(e.key):undefined
+    const found=src&&!src.credentialRef?findings?.get(e.key):undefined
     const semantic=found?.filter(f=>f.sourceKey===e.run.key)??[]
     const id=identity(e)
     const group=groups.get(id)||{evidence:[] as Input[],matches:new Map<string,Reason>()}
@@ -45,7 +45,7 @@ export function rank(cfg:Config,items:Input[],findings?:ReadonlyMap<string,reado
       if(result.excluded)continue
       const indirect=!src&&e.run.term&&[...t.includeAny,...t.aliases].includes(e.run.term)
       const finding=semantic.find(f=>f.topicId===t.id)
-      const keyword=result.hit||(finding?'公告语义匹配':'')||(indirect&&e.review?.verdict==='relevant'?'语义相关 · '+e.run.term:
+      const keyword=result.hit||(finding?(src?.official?'公告语义匹配':'公开来源语义匹配'):'')||(indirect&&e.review?.verdict==='relevant'?'语义相关 · '+e.run.term:
         indirect&&e.run.field==='readme'?'README 检索 · '+e.run.term:
         indirect&&e.run.field==='capability'?'能力关联 · 待核查':'')
       if(!keyword)continue

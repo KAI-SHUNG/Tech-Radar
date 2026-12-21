@@ -1,5 +1,5 @@
 import {load} from 'cheerio'
-import {UpstreamError,type SourceAdapter,type Entry} from '../application/collection.ts'
+import {UpstreamError,type SourceAdapter,type Entry,type Reader} from '../application/collection.ts'
 import type {Source} from '../domain/sources.ts'
 
 function clean(text:string){return text.replace(/\s+/g,' ').trim()}
@@ -18,7 +18,8 @@ export function parseSource(body:string,address:string,feed:boolean):Entry[]{
       const url=new URL(href||(/^https?:/.test(guid)?guid:address),address)
       if(!/^https?:$/.test(url.protocol)||url.username||url.password)throw new UpstreamError('条目链接无效')
       const html=item.find('content,content\\:encoded').first().text()||item.find('description,summary').first().text()
-      return {title:title||guid||url.href,url:url.href,text:clean(load(html).text()),
+      const author=clean(item.find('author name,dc\\:creator').first().text()||item.find('author').first().text())
+      return {title:title||guid||url.href,url:url.href,text:clean(load(html).text()),author:author||undefined,
         event:guid||(!href?title:undefined),published:date(item.find('published,pubDate,dc\\:date').first().text()||item.find('updated').first().text())}
     })
   }
@@ -38,7 +39,6 @@ function endpoint(s:Source){
   }
   return s.endpoint
 }
-type Reader=(url:string,cursor:import('../application/collection.ts').Cursor,credentials?:{host:string,token:string})=>Promise<{address:string,body:string,cursor:import('../application/collection.ts').Cursor,unchanged?:boolean}>
 export function sourceAdapter(read:Reader,secret:(name:string)=>{host:string,token:string}):SourceAdapter{
   return async(s,cursor)=>{
     const r=await read(endpoint(s),cursor,s.credentialRef?secret(s.credentialRef):undefined)

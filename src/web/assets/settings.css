@@ -1,4 +1,9 @@
 .settings-link{font-weight:600;font-size:14px;gap:6px;height:100%}
+#items summary,#feed summary{cursor:pointer;color:var(--teal);font-weight:600;padding:9px 0}
+#streams details{border-top:1px solid var(--line)}
+#streams a{overflow-wrap:anywhere}
+#query-report{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+#languages{max-width:160px}
 .settings .navlink{color:var(--muted);box-shadow:none}
 .settings-link:hover,.settings .settings-link{color:var(--teal);box-shadow:0 2px var(--teal)}
 #settings{max-width:1140px;margin:30px auto;padding:0 20px 60px}

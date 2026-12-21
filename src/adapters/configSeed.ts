@@ -1,7 +1,7 @@
 import {topicDefaults} from '../domain/topics.ts'
 export const openTopic={
   ...topicDefaults,name:'科技新品与重大更新',
-  description:'不限技术方向。关注能解决具体问题、让新任务成为可能，或明显改善成本、效率、性能或可用性的产品首发和重大更新。说明谁可以用它完成什么，以及相比以往改变了什么。排除纯宣传、活动和常规维护。',
+  description:'不限技术方向。寻找个人或小团队有机会验证的新软件、工具和技术能力。材料须能说明过去做不到的具体操作、被省去的关键步骤、显著降低的成本或刚开放的可复用能力。只有产品类别、普通上架、内容清单、宣传或预售而无技术变化的跳过。保留陌生团队和低热度项目。',
   search:{...topicDefaults.search,enabled:false}
 }
 export const seed={

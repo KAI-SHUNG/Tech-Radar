@@ -1,3 +1,4 @@
+import {drawStreams} from './streams.js'
 import {automation} from './automation.js'
 import {assessment} from './assessment.js'
 const root=document.querySelector('#monitor')
@@ -60,7 +61,7 @@ function render(){
       link.href=e.url
       link.target='_blank'
       link.rel='noopener noreferrer'
-      details.append(link,node('p',[r.label,r.intent,r.query,r.language,r.sort,r.page?'第 '+r.page+' 页':'','原始排名 '+e.rank,'v'+r.revision,e.baseline?'首次基线':''].filter(Boolean).join(' · ')),
+      details.append(link,node('p',[r.label,r.intent,r.query,r.language,r.planner,r.sort,r.page?'第 '+r.page+' 页':'','原始排名 '+e.rank,'v'+r.revision,e.baseline?'首次基线':''].filter(Boolean).join(' · ')),
         node('p','发布 '+(e.published||'未知')+' · 首次观测 '+time(e.seen)+' · 内容记录 '+time(e.observed)))
       if(e.review)details.append(node('p','模型审查 · '+e.review.reason))
     }
@@ -81,6 +82,12 @@ get('scope').onclick=e=>{
 }
 let canStudy=false
 function draw(data){
+  get('open-search').hidden=!data.canOpen
+  if(!get('languages').dataset.ready){
+    get('languages').value=data.languages.join(', ')
+    get('languages').dataset.ready='1'
+  }
+  drawStreams(get('streams'),data,node,time,id=>refresh({action:'open',id,contextId}))
   if(data.auto)automation(get('automatic'),data,node,refresh,time)
   canStudy=!!data.studies
   const tasks=get('studies')
@@ -115,7 +122,7 @@ function draw(data){
   if(data.topics.length)suggestions.append(node('small','沿用关注规则'))
   for(const t of data.topics){
     const b=node('button',t.name)
-    b.onclick=()=>{contextId=t.id;get('intent').value=t.name;get('intent').focus()}
+    b.onclick=()=>{contextId=t.id;get('intent').value=t.name;get('languages').value=t.languages.join(', ');get('intent').focus()}
     suggestions.append(b)
   }
   get('providers').replaceChildren()
@@ -162,14 +169,21 @@ async function refresh(body){
   if(pending)return
   pending=true
   get('search').disabled=true
+  get('open-search').disabled=true
   const status=get('status')
   if(body)status.textContent='处理中…'
   try{
     const res=await fetch(api,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
     const data=await res.json()
     if(!res.ok)throw Error(data.error||'操作失败')
-    if(body?.action==='search'){
-      hits=new Set(data.result.hits)
+    if(data.result||data.openResult){
+      hits=new Set((data.result||data.openResult).hits)
+      const report=get('query-report')
+      report.replaceChildren()
+      for(const q of data.result?.queries||[]){
+        if(q.language==='*')continue
+        report.append(node('p',[q.language,q.query,q.state,'返回 '+q.hits+' 条',q.relevant===undefined?'':'相关 '+q.relevant+' 条'].filter(Boolean).join(' · ')))
+      }
       get('filter').value=''
       scope='quick'
       get('scope').querySelector('[data-scope="quick"]').hidden=false
@@ -178,13 +192,16 @@ async function refresh(body){
     draw(data)
     if(body){
       const c=data.result?.counts
+      const scan=data.openResult
       const summary=c?['网页审查 '+c.reviewed+' 条','相关 '+c.relevant,'无关 '+c.unrelated,'证据不足 '+c.uncertain,'未审查 '+c.unavailable]:['已刷新']
-      status.textContent=[...summary,time(Date.now()),...(data.result?.issues||[])].join(' · ')
+      status.textContent=[...scan?['可筛 '+scan.available+' 条','本批新审 '+scan.scanned+' 条','累计命中 '+scan.hits.length+' 条','剩余 '+scan.remaining+' 条',...scan.issues]:summary,time(Date.now()),...(data.result?.issues||[])].join(' · ')
     }
   }catch(e){status.textContent=e.message}
-  finally{pending=false;get('search').disabled=false}
+  finally{pending=false;get('search').disabled=false;get('open-search').disabled=false}
 }
-get('search').onclick=()=>refresh({action:'search',term:get('term').value.trim(),contextId,intent:contextId?'':get('intent').value.trim()})
+get('search').onclick=()=>refresh({action:'search',term:get('term').value.trim(),contextId,intent:contextId?'':get('intent').value.trim(),
+  languages:get('languages').value.split(/[,，、\s]+/).filter(Boolean)})
+get('open-search').onclick=()=>refresh({action:'open',contextId})
 get('term').onkeydown=e=>{if(e.key==='Enter')get('search').click()}
 get('poll').onclick=()=>refresh({action:'poll'})
 await refresh()

@@ -1,7 +1,8 @@
 import {flag,label,positive,requireValid} from './validation.ts'
 import type {Topic} from './topics.ts'
 
-export const adapters={page:'公告页',feed:'RSS / Atom',channel:'官方频道',repository:'代码仓库',community:'社区入口'}
+export const adapters={page:'公告页',feed:'RSS / Atom',channel:'官方频道',repository:'代码仓库',community:'社区入口',
+  hn:'Hacker News 列表',trending:'GitHub Trending',newRepos:'GitHub 新仓库',models:'Hugging Face 模型',posts:'X 用户时间线（需授权）'}
 export const sourceDefaults={name:'',publisher:'',category:'公告',official:false,adapter:'page',endpoint:'',pollMinutes:15,enabled:true,credentialRef:''}
 export const bindingDefaults={enabled:true,weight:1}
 export type Source=typeof sourceDefaults & {id:string}
@@ -10,7 +11,7 @@ export function sourceKey(s:Source){
 }
 export type Binding=typeof bindingDefaults & {topicId:string,sourceId:string}
 export type Config={topics:Topic[],sources:Source[],bindings:Binding[]}
-export function source(id:string,s:Source,refs:string[]):Source{
+export function source(id:string,s:Omit<Source,'id'>,refs:string[]):Source{
   requireValid(Object.hasOwn(adapters,s.adapter),'不支持此来源类型')
   const endpoint=label(s.endpoint,'地址')
   if(s.adapter!=='channel'||!/^@?[\w.-]+$/.test(endpoint)){

@@ -100,6 +100,21 @@ function render(row,initialLinks){
   for(const [id,title] of Object.entries(names))tabs.append(button(title,()=>{kind=id;render(state.current[id][0])},id===kind?'active':''))
   const list=$('#items')
   list.replaceChildren(button('＋ 新建'+names[kind],()=>render(),'primary'))
+  if(kind==='sources'&&state.catalog?.length){
+    const library=node('details')
+    library.append(node('summary','全球来源模板'))
+    for(const source of state.catalog){
+      library.append(button(source.name,()=>{
+        const existing=state.current.sources.find(s=>s.adapter===source.adapter&&s.endpoint===source.endpoint)
+        if(existing){render(existing);feedback('已添加该来源，可编辑订阅。');return}
+        const selected=state.current.topics.filter(t=>t.enabled&&!t.includeAny.length&&!t.aliases.length)
+          .map(t=>({...state.defaults.binding,topicId:t.id}))
+        render(source,selected)
+        feedback('来源草稿 · 请确认关联主题，保存后才会定时采集。')
+      }))
+    }
+    list.append(library)
+  }
   if(kind==='topics'&&state.defaults.openTopic)list.append(button('＋ 开放发现主题',()=>{
     const selected=state.current.sources.filter(s=>s.enabled&&s.official&&!s.credentialRef)
       .map(s=>({...state.defaults.binding,sourceId:s.id}))

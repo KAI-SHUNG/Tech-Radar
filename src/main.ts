@@ -13,12 +13,16 @@ import { configStore } from './adapters/configStore.ts'
 import { seed,examples,openTopic } from './adapters/configSeed.ts'
 import {collection,connection} from './application/collection.ts'
 import {sourceAdapter} from './adapters/source.ts'
+import {streamAdapter} from './adapters/streams.ts'
+import {catalog} from './adapters/catalog.ts'
 import {publicHttp} from './adapters/publicHttp.ts'
 import {sqliteJournal} from './adapters/journal.ts'
 import {environment} from './adapters/environment.ts'
-import {github,deepseek} from './adapters/search.ts'
+import {github,deepseek,repositoryEndpoint} from './adapters/search.ts'
 import type {Backend} from './application/searchPorts.ts'
 import {discovery} from './application/discovery.ts'
+import {queryPlanner} from './application/queryPlanner.ts'
+import {openDiscovery} from './application/openDiscovery.ts'
 import {deepseekModel} from './adapters/deepseekModel.ts'
 import {reviewer} from './application/review.ts'
 import {budget} from './application/budget.ts'
@@ -46,9 +50,6 @@ const ai=aiRoutes({
 },new Map([['deepseek-api',deepseekModel(key,modelName)]]),new Map())
 console.log('AI routes',ai.status)
 const versions=configStore('.data/settings.sqlite',seed)
-const adapter=sourceAdapter(publicHttp,name=>({host:process.env[name+'_HOST']||'',token:process.env[name]||''}))
-const config=configuration(versions,examples,connection(adapter),
-  Object.keys(process.env).filter(k=>/^RADAR_SOURCE_[A-Z0-9_]+$/.test(k)&&!!process.env[k+'_HOST']),openTopic)
 const journal=sqliteJournal('.data/discovery.sqlite')
 const backends:Backend[]=[
   {provider:deepseek(key),daily:env.value('RADAR_DEEPSEEK_DAILY')==='0'?0:null,review:ai.status.modelRegistered?reviewer(ai.model()):undefined,
@@ -57,7 +58,12 @@ const backends:Backend[]=[
 ]
 const work=workStore('.data/work.sqlite')
 const limits=budget(versions,journal)
+const secret=(name:string)=>({host:process.env[name+'_HOST']||'',token:process.env[name]||''})
+const adapter=streamAdapter(sourceAdapter(publicHttp,secret),publicHttp,secret,limits.search(backends[1]))
+const config=configuration(versions,examples,connection(adapter),
+  Object.keys(process.env).filter(k=>/^RADAR_SOURCE_[A-Z0-9_]+$/.test(k)&&!!process.env[k+'_HOST']),openTopic,catalog(repositoryEndpoint))
 const inference=limits.model(backends[0],{infer:(input,signal)=>ai.model().infer(input,signal)})
+backends[0].planner=queryPlanner(inference,modelName,work,digest)
 const studies=research({db:work,reports:store,probe:probe.check,clock:Date.now,digest,
   gather:gather(pageReader(publicHttp),limits.search(backends[0]),limits.search(backends[1])),
   model:inference,name:modelName,authorize:l=>authorized(versions.get(),l)})
@@ -76,7 +82,8 @@ const outbox=delivery({db:work,clock:Date.now,digest,versions,reports:store,reco
   channels:[local,webhook(env.value,publicPaths.origin.startsWith('https://'))]})
 const auto=automation({db:work,clock:Date.now,digest,versions,journal,studies,model:inference,templates:companies,outbox})
 const collector=collection(versions,adapter,journal)
-const monitor=discovery(versions,journal,collector,backends,Date.now,ai.status.modelRegistered?{model:ai.model(),name:modelName,quotaId:'deepseek'}:undefined,studies,auto,limits)
+const open=openDiscovery(versions,collector,inference,modelName,work,digest)
+const monitor=discovery(versions,journal,collector,backends,Date.now,ai.status.modelRegistered?{model:ai.model(),name:modelName,quotaId:'deepseek'}:undefined,studies,auto,limits,open)
 const reports=reader(store,store.notice)
 const host=server(reports,paths,probe,config,monitor)
 host.listen(port,'127.0.0.1')

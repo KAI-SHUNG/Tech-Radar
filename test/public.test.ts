@@ -28,7 +28,7 @@ for(const prefix of ['/','/news/'])test('public listener serves committed report
     assert(html.includes(paths.link(rows[0])))
     assert(!html.includes('本地运行')&&!html.includes('settings-link')&&!html.includes('discover-link'))
   }
-  for(const path of [paths.settings,paths.monitor,paths.activity,paths.config,paths.asset('monitor.js'),prefix+'.data/.env'])
+  for(const path of [paths.settings,paths.monitor,paths.activity,paths.config,paths.asset('monitor.js'),paths.asset('streams.js'),prefix+'.data/.env'])
     assert.equal((await request(path)).status,404)
   for(const path of [paths.config,paths.activity,paths.library])
     assert.equal((await request(path,'POST')).status,405)

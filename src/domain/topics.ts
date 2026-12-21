@@ -10,11 +10,15 @@ function words(items:string[]){
   requireValid(Array.isArray(items)&&items.length<=100,'词表无效或超过 100 项')
   return [...new Set(items.map(x=>label(x,'词条')))]
 }
+export function languageCodes(items:string[]){
+  const languages=[...new Set(words(items).map(l=>l.toLowerCase()))]
+  requireValid(languages.length && languages.every(v=>/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/.test(v)),'请填写语言代码，例如 zh、en')
+  return languages
+}
 export function topic(id:string,t:Topic):Topic{
-  const includeAny=words(t.includeAny), languages=words(t.languages)
+  const includeAny=words(t.includeAny), languages=languageCodes(t.languages)
   requireValid(includeAny.length||!t.search?.enabled,'主动搜索至少填写一个关键词。只订阅公告时可关闭主动搜索。')
   requireValid(includeAny.length||t.description?.trim(),'无关键词时请填写关注说明')
-  requireValid(languages.length && languages.every(v=>/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(v)),'请填写语言代码，例如 zh、en')
   return {id,name:label(t.name,'主题名称'),description:label(t.description,'说明',true),
     includeAny,languages,aliases:words(t.aliases),excludeAny:words(t.excludeAny),
     enabled:flag(t.enabled),weight:positive(t.weight),search:{enabled:flag(t.search?.enabled),

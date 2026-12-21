@@ -2,11 +2,13 @@ import type {Entry,Journal} from './collection.ts'
 import type {Assessments} from './judge.ts'
 import type {Reviewer} from './review.ts'
 import type {SearchContext} from '../domain/relevance.ts'
+import type {QueryPlanner} from './queryPlanner.ts'
 
 export type RequestPlan={query:string,language:string,page:number,sort:string,field?:string}
 export interface SearchProvider{
   id:string
   name:string
+  readonly endpoint?:string
   readonly perMinute?:number
   readonly authenticated?:boolean
   cacheMs?:number
@@ -17,7 +19,7 @@ export interface SearchProvider{
   search(plan:RequestPlan):Promise<Entry[]>
   expand?(term:string,entries:Entry[]):RequestPlan|undefined
 }
-export type Backend={provider:SearchProvider,daily:number|null,review?:Reviewer,manualOnly?:boolean}
+export type Backend={provider:SearchProvider,daily:number|null,review?:Reviewer,manualOnly?:boolean,planner?:QueryPlanner}
 export interface SearchJournal extends Journal,Assessments{
   selected():string[]
   select(id:string,chosen:boolean,snapshot:unknown):void

@@ -4,10 +4,11 @@ import type {Versions,Health} from './config.ts'
 import type {Signal} from '../domain/ranking.ts'
 export type Entry=Signal
 export type Cursor={etag?:string,modified?:string}
+export type Reader=(url:string,cursor:Cursor,credentials?:{host:string,token:string})=>Promise<{address:string,body:string,cursor:Cursor,unchanged?:boolean}>
 export type Batch={entries:Entry[],address:string,cursor?:Cursor,unchanged?:boolean}
 export type SourceAdapter=(s:Source,cursor:Cursor)=>Promise<Batch>
 export type Job={key:string,label:string,revision:number,minutes:number,sourceId?:string,topicId?:string,
-  provider?:string,query?:string,language?:string,page?:number,sort?:string,term?:string,field?:string,contextId?:string,intent?:string}
+  provider?:string,query?:string,language?:string,page?:number,sort?:string,term?:string,field?:string,contextId?:string,intent?:string,planner?:string}
 export type Run=Job & {at:number,next:number,state:string,count:number,detail:string,success?:number,failedSince?:number,cursor?:Cursor,hits?:string[]}
 export type Evidence=Entry & {key:string,seen:number,observed:number,rank:number,run:Job,baseline:boolean}
 export interface Journal{
@@ -48,12 +49,16 @@ export function execute(journal:Journal,clock:()=>number){
     try{
       const base={...job,count:0,at:now,next:now+job.minutes*60000}
       try{
-        const batch=await load(previous?.cursor||{})
+        // A pre-F09 source can have an ETag without a saved list. Fetch that list once.
+        const cold=job.sourceId&&previous?.success!==undefined&&previous.hits===undefined
+        const batch=await load(cold?{}:previous?.cursor||{})
         return journal.commit({...base,state:'成功',success:now,detail:batch.address,
+          ...(batch.unchanged&&job.sourceId?{hits:previous?.hits}:{}),
           cursor:batch.unchanged?previous?.cursor:batch.cursor},batch.entries)
       }catch(e){
         const err=e instanceof UpstreamError?e:new UpstreamError('网络、解析或写入失败')
         return journal.commit({...base,success:previous?.success,failedSince:previous?.failedSince??now,cursor:previous?.cursor,
+          ...(job.sourceId?{hits:previous?.hits}:{}),
           state:err.retryMs?'限流':'失败',detail:err.message,next:clock()+(err.retryMs||Math.min(300000,job.minutes*60000))},[])
       }
     }finally{active.delete(job.key)}
@@ -69,19 +74,37 @@ export function collection(versions:Versions,adapter:SourceAdapter,journal:Journ
       return {source,job}
     })
   }
-  async function poll(force=false){
+  async function poll(force=false,scope?:{sourceId?:string,topicId?:string}){
+    const cfg=versions.get()
     for(const {source,job} of jobs()){
       if(versions.get().revision!==job.revision)break
+      if(scope&&(source.credentialRef||scope.sourceId&&source.id!==scope.sourceId||
+        scope.topicId&&!cfg.bindings.some(b=>b.enabled&&b.topicId===scope.topicId&&b.sourceId===source.id)))continue
       await run(job,c=>adapter(source,c),force)
     }
   }
+  function streams(){
+    const byKey=new Map(journal.evidence().filter(e=>e.run.sourceId).map(e=>[e.key,e]))
+    return jobs().flatMap(({source,job})=>{
+      const last=journal.last(job.key)
+      if(source.credentialRef||!last)return []
+      const entries=(last.hits??[]).flatMap(key=>{
+        const e=byKey.get(key)
+        return e&&e.run.key===job.key?[e]:[]
+      })
+      return [{source,entries,last}]
+    })
+  }
   function state(){
-    return {sources:jobs().map(({job})=>{
+    const feed=streams().map(({source,entries,last})=>({id:source.id,name:source.name,state:last.state,
+      entries:entries.map(({key,title,url,author,discussion,published,seen,baseline,run},i)=>
+        ({key,title,url,author,discussion,published,seen,baseline,revision:run.revision,rank:i+1}))}))
+    return {feed,sources:jobs().map(({job})=>{
       const last=journal.last(job.key)
       const since=last?.success??last?.failedSince??last?.at
       return {name:job.label,last:last&&publicRun(last),stale:since!==undefined&&clock()>=since+2*job.minutes*60000}
     }),logs:journal.logs().map(publicRun)}
   }
-  return {poll,state}
+  return {poll,state,streams}
 }
 export type Collection=ReturnType<typeof collection>

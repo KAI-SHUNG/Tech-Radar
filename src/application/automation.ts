@@ -15,7 +15,7 @@ const defaults={enabled:false,days:7,hours:24}
 export function authorized(cfg:Snapshot,l:Lead){
   const source=cfg.sources.find(s=>s.id===l.sourceId)
   if(l.sourceId&&(!source?.enabled||source.credentialRef))return false
-  if(l.origin!=='official')return true
+  if(l.origin!=='official')return l.origin==='selected'
   return !!(source?.official&&sourceKey(source)===l.sourceKey&&cfg.monitoring?.enabled&&
     plan(cfg).some(j=>j.id===source.id&&j.bindings.some(b=>b.topicId===l.topicId)))
 }

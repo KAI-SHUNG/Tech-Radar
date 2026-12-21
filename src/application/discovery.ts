@@ -1,106 +1,50 @@
-import {execute,type Job,type Collection} from './collection.ts'
+import type {Collection} from './collection.ts'
 import {rank} from '../domain/ranking.ts'
 import {requireValid} from '../domain/validation.ts'
-import {topicDefaults} from '../domain/topics.ts'
+import {topicDefaults,languageCodes} from '../domain/topics.ts'
 import type {Versions} from './config.ts'
 import type {Automation} from './automation.ts'
+import type {OpenDiscovery} from './openDiscovery.ts'
 import type {Research} from './research.ts'
 import {assessed,panel,evaluate,type Judge} from './judge.ts'
-import {searchContext} from '../domain/relevance.ts'
+import {activeSearch} from './activeSearch.ts'
 
 import {budget} from './budget.ts'
 import type {SearchJournal,Backend} from './searchPorts.ts'
 export type {RequestPlan,SearchProvider,Backend,SearchJournal} from './searchPorts.ts'
-export function discovery(store:Versions,journal:SearchJournal,collection:Collection,backends:Backend[],clock=Date.now,judge?:Judge,studies?:Research,auto?:Automation,meter=budget(store,journal,clock)){
-  const run=execute(journal,clock)
+export function discovery(store:Versions,journal:SearchJournal,collection:Collection,backends:Backend[],clock=Date.now,judge?:Judge,studies?:Research,auto?:Automation,meter=budget(store,journal,clock),open?:OpenDiscovery){
   const busy=new Set<string>()
   function candidates(){
     const cfg=store.get()
     const selected=new Set(journal.selected())
-    return assessed(rank(cfg,journal.evidence(),auto?.findings(cfg)),journal.judgments(),judge?.name)
+    const findings=auto?.findings(cfg)??new Map()
+    for(const {key,lead} of open?.findings(cfg)??[])findings.set(key,[...(findings.get(key)??[]),lead])
+    return assessed(rank(cfg,journal.evidence(),findings),journal.judgments(),judge?.name)
       .map((c,i)=>({...c,position:i+1,chosen:selected.has(c.id)}))
   }
   function state(){
     const cfg=store.get()
     return {...collection.state(),candidates:candidates(),busy:busy.size>0,judge:judge?.name,studies:studies?.records(),auto:auto?.state(),
-      topics:cfg.topics.filter(t=>t.enabled).map(({id,name})=>({id,name})),
+      topics:cfg.topics.filter(t=>t.enabled).map(({id,name,languages})=>({id,name,languages})),
+      languages:topicDefaults.languages,canOpen:!!open,
       revision:cfg.revision,providers:backends.map(backend=>meter.status(backend))}
   }
-  async function search(term?:string,contextId?:string,intent=''){
-    const cfg=store.get()
-    const topic=cfg.topics.find(t=>t.enabled&&t.id===contextId)
-    requireValid(!contextId||topic,'所选主题不可用')
-    const scope=term?'quick':'scheduled'
-    if(busy.has(scope)){
-      if(term)throw Error('手动搜索正在进行中')
-      return
-    }
-    const hits=new Set<string>()
-    const issues=new Set<string>()
-    const counts={reviewed:0,relevant:0,unrelated:0,uncertain:0,unavailable:0}
-    busy.add(scope)
-    try{
-      const topics=term?[{...(topic||topicDefaults),id:'quick',name:term,includeAny:[term],aliases:[]}]:cfg.topics.filter(t=>t.enabled&&t.search.enabled)
-      const after=new Date(clock()-7*86400000).toISOString().slice(0,10)
-      await Promise.all(backends.map(async backend=>{
-        const {provider:p,review,manualOnly}=backend
-        if(!term&&manualOnly)return
-        if(meter.daily(backend)===0)return
-        if(!p.ready()){issues.add(p.name+' 缺少密钥');return}
-        if(p.requiresReview&&!review){issues.add(p.name+' 审查服务未配置');return}
-        let reused=false
-        const service=meter.search(backend,0,()=>{reused=true})
-        for(const t of topics){
-          const context=intent?{zh:intent,en:intent}:searchContext(term?topic:t)
-          const terms=[...new Set([...t.includeAny,...t.aliases])]
-          for(const word of terms){
-            const plans=p.plans({term:word,languages:t.languages,exclude:t.excludeAny,after,context,intent})
-            for(const request of plans){
-              if(store.get().revision!==cfg.revision){issues.add('配置已变化');return}
-              const key=JSON.stringify([p.id,t.id,word,request.query,request.sort,request.page,...(contextId?[contextId]:[]),...(intent?[intent]:[])])
-              const job:Job={...request,key,label:t.name+' · '+p.name,minutes:t.search.everyMinutes,revision:cfg.revision,provider:p.id,topicId:t.id,term:word,contextId,intent}
-              const result=await run(job,async()=>{
-                reused=false
-                let entries=await service.search(request)
-                let audit=reused?' · 复用近期查询':''
-                if(review&&entries.length){
-                  const allowed=store.get().revision===cfg.revision&&meter.tryReserve(backend)
-                  try{
-                    if(!allowed)throw Error()
-                    entries=await review(word,intent||topic?.name||(!term?t.name:Object.values(context).join(' / ')),entries)
-                  }catch{
-                    const reason=allowed?'审查请求失败或返回格式异常':'配额不足或配置变更，未审查'
-                    issues.add(p.name+' '+reason)
-                    entries=entries.map(e=>({...e,review:{verdict:'unavailable',reason}}))
-                    audit=' · '+reason
-                  }
-                  for(const e of entries){
-                    counts[e.review!.verdict]++
-                    if(e.review!.verdict!=='unavailable')counts.reviewed++
-                  }
-                  audit+=' · 审查通过 '+entries.filter(e=>e.review?.verdict==='relevant').length+' 条'
-                }
-                if(request===plans[0]){
-                  const extra=p.expand?.(word,entries)
-                  if(extra)plans.push(extra)
-                }
-                return {entries,address:request.query+' · '+request.sort+' · 第 '+request.page+' 页 · 返回 '+entries.length+' 条'+audit}
-              },!!term)
-              for(const key of result?.hits||[])hits.add(key)
-              if(result?.state==='限流'){
-                issues.add(p.name+' '+result.detail+'，'+new Date(result.next).toLocaleTimeString('zh-CN',{hour12:false})+' 后可重试')
-                return
-              }
-              if(result?.state==='失败'){issues.add(p.name+' '+result.detail);break}
-            }
-          }
-        }
-      }))
-      return {hits:[...hits],issues:[...issues],counts}
-    }finally{busy.delete(scope)}
-  }
-  async function action(input:{action:string,term?:string,id?:string,chosen?:boolean,revision?:number,limit?:number,contextId?:string,intent?:string}){
+  const search=activeSearch(store,journal,backends,clock,meter,busy)
+  async function action(input:{action:string,term?:string,id?:string,chosen?:boolean,revision?:number,limit?:number,contextId?:string,intent?:string,languages?:string[]}){
     if(input.action==='poll')await collection.poll(true)
+    else if(input.action==='open'){
+      requireValid(open,'未配置开放发现')
+      requireValid(!busy.has('open'),'开放筛选正在运行')
+      busy.add('open')
+      let openResult
+      try{
+        const revision=store.get().revision
+        await collection.poll(false,{sourceId:input.id,topicId:input.contextId})
+        requireValid(store.get().revision===revision,'配置已变化，请重新筛选')
+        openResult=await open.scan(input.contextId,input.id)
+      }finally{busy.delete('open')}
+      return {...state(),openResult}
+    }
     else if(input.action==='cancel'||input.action==='resume'){
       requireValid(studies&&input.id,'任务不可用')
       studies.cancel(input.id,input.action==='resume')
@@ -137,9 +81,13 @@ export function discovery(store:Versions,journal:SearchJournal,collection:Collec
       requireValid(store.append({...cfg,limits,revision:cfg.revision+1},backend.provider.name+' 日配额 · '+input.limit),'版本冲突，请刷新')
     }
     else if(input.action==='search'){
-      requireValid(typeof input.term==='string'&&input.term.trim()&&input.term.length<=100,'请输入 1–100 字的搜索词')
+      requireValid(input.term===undefined||typeof input.term==='string'&&input.term.length<=100,'搜索词限 100 字')
       requireValid(input.intent===undefined||typeof input.intent==='string'&&input.intent.length<=200,'检索意图限 200 字')
-      const result=await search(input.term.trim(),input.contextId||undefined,input.intent?.trim())
+      const term=input.term?.trim()||input.intent?.trim()
+      requireValid(term,'请输入关键词或检索意图，或选择无关键词发现')
+      const languages=input.languages
+      requireValid(languages===undefined||Array.isArray(languages)&&languages.length>0&&languages.length<=10,'请填写 1–10 个语言代码')
+      const result=await search(term,input.contextId||undefined,input.intent?.trim(),languages&&languageCodes(languages))
       return {...state(),result}
     }else if(input.action==='select'){
       const candidate=candidates().find(c=>c.id===input.id)

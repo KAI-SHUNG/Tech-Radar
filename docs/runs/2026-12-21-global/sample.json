@@ -1,0 +1,288 @@
+{
+  "reference": [
+    [
+      50986668,
+      "0280494e3c4933eb"
+    ],
+    [
+      50952125,
+      "3f1e02dd5c5e398a"
+    ],
+    [
+      50950997,
+      "b4d30d529b871c0b"
+    ],
+    [
+      50939404,
+      "3804774f0ff047ca"
+    ],
+    [
+      50972864,
+      "6b769fc7d23098bc"
+    ],
+    [
+      50977377,
+      "4a857e066c3b458f"
+    ],
+    [
+      50986298,
+      "709f88fba60a3303"
+    ],
+    [
+      50985858,
+      "770138c40246d67d"
+    ],
+    [
+      50985318,
+      "d5bca953cc209aa9"
+    ],
+    [
+      50985294,
+      "2ebc532fabf6fe26"
+    ],
+    [
+      50956530,
+      "a7ea14ea4008495e"
+    ],
+    [
+      50984030,
+      "a525add830e61b03"
+    ],
+    [
+      50979748,
+      "4e33e8ef819303d3"
+    ],
+    [
+      50981439,
+      "1c53bab7979a3633"
+    ],
+    [
+      50983680,
+      "453a373ff6f1db7b"
+    ],
+    [
+      50983503,
+      "b4b9e391f65ada2f"
+    ],
+    [
+      50983240,
+      "4bff9a399661c7b7"
+    ],
+    [
+      50981977,
+      "d06e6f7f796ccbbf"
+    ],
+    [
+      50981846,
+      "caaec431176f2375"
+    ],
+    [
+      50981830,
+      "b2290c2d467ca9fe"
+    ]
+  ],
+  "shownew": [
+    50988465,
+    50987955,
+    50987780,
+    50987675,
+    50987235,
+    50986298,
+    50986078,
+    50985920,
+    50985910,
+    50985425,
+    50985357,
+    50985318,
+    50985294,
+    50984830,
+    50984819,
+    50984320,
+    50984258,
+    50984256,
+    50984233,
+    50984148,
+    50984030,
+    50983866,
+    50983836,
+    50983680,
+    50983673,
+    50983513,
+    50983511,
+    50983503,
+    50983436,
+    50983150
+  ],
+  "show": [
+    50986668,
+    50975131,
+    50952125,
+    50950997,
+    50939404,
+    50972864,
+    50977377,
+    50986298,
+    50987780,
+    50985858,
+    50985318,
+    50985294,
+    50956530,
+    50984030,
+    50979748,
+    50981439,
+    50983680,
+    50983673,
+    50983503,
+    50983240,
+    50981977,
+    50981846,
+    50981830,
+    50981044,
+    50941287,
+    50980567,
+    50980501,
+    50980259,
+    50980232,
+    50976084
+  ],
+  "selected": [
+    50986668,
+    50988465,
+    50950997,
+    50939404,
+    50987235,
+    50972864,
+    50986078,
+    50985920,
+    50987780,
+    50985910,
+    50985318,
+    50985357,
+    50956530,
+    50984830,
+    50983673,
+    50984233,
+    50983836,
+    50941287
+  ],
+  "feeds": [
+    [
+      "Show HN · 最新提交",
+      30,
+      "建立基线"
+    ],
+    [
+      "Show HN · 热门展示",
+      30,
+      "建立基线"
+    ],
+    [
+      "Hacker News · 最新",
+      30,
+      "建立基线"
+    ],
+    [
+      "GitHub · 新仓库",
+      50,
+      "建立基线"
+    ],
+    [
+      "GitHub · Trending",
+      16,
+      "建立基线"
+    ],
+    [
+      "GitHub Releases · Node.js",
+      10,
+      "建立基线"
+    ],
+    [
+      "GitHub Changelog",
+      10,
+      "建立基线"
+    ],
+    [
+      "Hugging Face · 新模型",
+      50,
+      "建立基线"
+    ],
+    [
+      "Product Hunt",
+      50,
+      "建立基线"
+    ],
+    [
+      "arXiv · cs.AI",
+      399,
+      "建立基线"
+    ],
+    [
+      "YouTube · OpenAI",
+      15,
+      "建立基线"
+    ],
+    [
+      "Reddit · 编程",
+      0,
+      "失败"
+    ],
+    [
+      "V2EX · 分享创造",
+      50,
+      "建立基线"
+    ],
+    [
+      "Solidot",
+      19,
+      "建立基线"
+    ],
+    [
+      "IT之家",
+      60,
+      "建立基线"
+    ]
+  ],
+  "queries": {
+    "before-hn": {
+      "en": "Show HN December 21 2026 new software launches demos developer tools open source lang:en",
+      "zh": "Show HN December 21 2026 new software launches demos developer tools open source lang:zh"
+    },
+    "old-hn-final": {
+      "en": "Show HN December 21 2026 new software launches demos developer tools open source lang:en",
+      "zh": "Show HN December 21 2026 new software launches demos developer tools open source lang:zh"
+    },
+    "after-hn-final": {
+      "en": "Show HN December 21 2026 open source developer tools new software launches demos lang:en",
+      "zh": "Show HN 2026年12月21日 开源开发者工具 新软件发布 演示 lang:zh"
+    },
+    "after-hn-retry": {
+      "en": "Show HN December 21 2026 open source developer tools new software launches demos lang:en",
+      "zh": "Show HN 2026年12月21日 开源开发者工具 新软件发布 演示 lang:zh"
+    },
+    "old-web-final": {
+      "en": "浏览器本地视频处理 不上传文件，寻找浏览器端开源视频剪辑和转码工具、演示与新版本 lang:en",
+      "zh": "浏览器本地视频处理 不上传文件，寻找浏览器端开源视频剪辑和转码工具、演示与新版本 lang:zh"
+    },
+    "after-web-final": {
+      "en": "browser local video editing transcoding open source tools new release demo lang:en",
+      "zh": "浏览器端 本地 视频剪辑 转码 开源 工具 新版本 演示 lang:zh"
+    },
+    "v3-hn": {
+      "en": "Show HN December 21 2026 new software launches demos developer tools open source lang:en",
+      "zh": "Show HN 2026年12月21日 新软件发布 演示 开发者工具 开源 lang:zh"
+    },
+    "v3-web": {
+      "en": "browser local video processing no file upload open source video editing transcoding tools demos new versions lang:en",
+      "zh": "浏览器本地视频处理 不上传文件 开源视频剪辑 转码 工具 演示 新版本 lang:zh"
+    }
+  },
+  "columns": [
+    "run",
+    "language",
+    "verdict",
+    "host",
+    "urlHash",
+    "discussion",
+    "repo"
+  ]
+}

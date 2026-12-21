@@ -13,11 +13,15 @@ import {configuration} from '../src/application/config.ts'
 import {configStore} from '../src/adapters/configStore.ts'
 import {seed,examples} from './legacy-config.ts'
 import {openTopic} from '../src/adapters/configSeed.ts'
+import {catalog} from '../src/adapters/catalog.ts'
 import {simulated} from '../src/adapters/simulated.ts'
 import {collection} from '../src/application/collection.ts'
 import {discovery} from '../src/application/discovery.ts'
+import {workStore,digest} from '../src/adapters/work.ts'
+import {openDiscovery} from '../src/application/openDiscovery.ts'
+import {queryPlanner} from '../src/application/queryPlanner.ts'
 import {sqliteJournal} from '../src/adapters/journal.ts'
-import {deepseek} from '../src/adapters/search.ts'
+import {deepseek,repositoryEndpoint} from '../src/adapters/search.ts'
 import {axes} from '../src/domain/rubric.ts'
 
 mkdirSync('.test-output',{recursive:true})
@@ -32,14 +36,22 @@ try {
     const probe=mountProbe(paths)
     const db=configStore(':memory:',seed)
     const journal=sqliteJournal(':memory:')
-    const monitor=discovery(db,journal,collection(db,async s=>({address:s.endpoint,entries:[]}),journal),[
+    const work=workStore(':memory:')
+    const collector=collection(db,async s=>({address:s.endpoint,entries:s.adapter==='hn'?
+      [{title:'Show HN: New Lens',text:'new optical sensor',url:'https://example.org/lens',discussion:'https://example.org/thread',author:'test'}]:[]}),journal)
+    const open=openDiscovery(db,collector,{async infer({text}){
+      const {articles}=JSON.parse(text)
+      return {matches:[{n:1,name:'New Lens',reason:'新型光学传感器',topicId:articles[0].topics[0].id}]}
+    }},'fixture',work,digest)
+    const monitor=discovery(db,journal,collector,[
       {provider:deepseek(()=>'test',async()=>Response.json({results:[{title:'Test Radar',url:'https://example.org/1'}]})),daily:null,
+        planner:queryPlanner({async infer(){return {queries:[{language:'zh',query:'测试雷达',exclude:[]},{language:'en',query:'radar demo',exclude:[]}]}}},'fixture',work,digest),
         review:async(_,__,rows)=>rows.map(e=>({...e,review:{verdict:'relevant',reason:'测试产品符合主题'}}))}
     ],Date.now,{quotaId:'deepseek',name:'fixture',model:{async infer(){
       const ratings=Object.fromEntries(axes.flatMap(a=>a.criteria.map(([key])=>[key,{score:null,refs:[],reason:'材料不足'}])))
       return {ratings,summary:'评审摘要',same:[1],decision:'独立事件'}
-    }}})
-    const host=server(reader(store,store.notice),paths,probe,configuration(db,examples,simulated,[],openTopic),monitor)
+    }}},undefined,undefined,undefined,open)
+    const host=server(reader(store,store.notice),paths,probe,configuration(db,examples,simulated,[],openTopic,catalog(repositoryEndpoint)),monitor)
     host.listen(port,'127.0.0.1')
     await once(host,'listening')
     try{
@@ -159,6 +171,12 @@ try {
       await p.getByText('已生效 · v8').waitFor()
       assert.equal(db.get().topics[0].description,'关注明显减少资源消耗的新品，不限行业')
       assert(db.get().bindings.some(b=>b.topicId===db.get().topics[0].id&&b.sourceId==='vendor-news'))
+      await click('信息来源')
+      await p.getByText('全球来源模板').click()
+      await click('Show HN · 最新提交')
+      assert.equal(await p.getByLabel('公开 HTTPS').inputValue(),'https://news.ycombinator.com/shownew')
+      await click('保存并生效')
+      await p.getByText('已生效 · v9').waitFor()
       const old=await context.request.get(paths.link(data.at(-1)!))
       assert.equal(old.status(),200)
       const forbidden=await context.request.post(paths.origin+paths.config,{data:{}})
@@ -170,12 +188,21 @@ try {
       await p.getByText('搜索服务与配额',{exact:true}).click()
       await click('立即检查')
       await p.getByText('建立基线',{exact:true}).first().waitFor()
+      await p.locator('#feed > summary').click()
+      await p.locator('#streams summary').filter({hasText:'Show HN'}).click()
+      assert.equal(await p.getByText('原帖讨论 ↗').getAttribute('href'),'https://example.org/thread')
+      await p.locator('#feed > summary').click()
+      await click('无关键词发现')
+      await p.getByText(/累计命中 1 条/).waitFor()
+      await p.locator('.candidate').filter({hasText:'New Lens'}).waitFor()
       await p.getByLabel('主动搜索').fill('Test Radar')
       assert.equal(await p.locator('#monitor select').count(),0)
       await p.getByLabel('检索意图').fill('自由定义方向')
       await click('联网搜索')
       await p.getByText(/网页审查 2 条/).waitFor()
+      await p.locator('#query-report').getByText(/radar demo lang:en/).waitFor()
       await click('相关性通过')
+      await p.getByLabel('本地筛选').fill('test radar')
       await p.getByText(/证据与排名/).first().click()
       await p.getByText('模型审查 · 测试产品符合主题').first().waitFor()
       await click('AI 评审 · 1 次')
@@ -195,6 +222,6 @@ try {
       assert.deepEqual(errors,[])
       await context.close()
       console.log(prefix,'browser OK')
-    }finally{host.close();store.close();db.close();journal.close()}
+    }finally{host.close();store.close();db.close();journal.close();work.close()}
   }
 }finally{await browser.close()}

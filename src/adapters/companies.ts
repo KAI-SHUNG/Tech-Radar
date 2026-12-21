@@ -7,5 +7,5 @@ export const companies=[
   ['Microsoft','https://blogs.microsoft.com/feed/'],
   ['Apple','https://developer.apple.com/news/rss/']
 ].map(([publisher,endpoint])=>source('news-'+publisher.toLowerCase(),{
-  ...sourceDefaults,id:'news-'+publisher.toLowerCase(),publisher,name:publisher+' 官方动态',official:true,adapter:'feed',endpoint,pollMinutes:30
+  ...sourceDefaults,publisher,name:publisher+' 官方动态',official:true,adapter:'feed',endpoint,pollMinutes:30
 },[]))

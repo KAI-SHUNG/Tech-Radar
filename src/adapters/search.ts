@@ -39,6 +39,7 @@ function seconds(value:string|null){
   return value&&/^\d+$/.test(value)?Number(value)*1000:0
 }
 
+export const repositoryEndpoint='https://api.github.com/search/repositories'
 export function github(token:()=>string,call=fetch,clock=Date.now):SearchProvider{
   let next=0,failures=0
   async function repositories(url:string,headers:Record<string,string>){
@@ -63,7 +64,7 @@ export function github(token:()=>string,call=fetch,clock=Date.now):SearchProvide
     throw new UpstreamError(response.status===401?'认证失败，请检查凭据':'HTTP '+response.status)
   }
   return {
-    id:'github',name:'GitHub',get perMinute(){return token()?24:8},get authenticated(){return !!token()},
+    id:'github',name:'GitHub',endpoint:repositoryEndpoint,get perMinute(){return token()?24:8},get authenticated(){return !!token()},
     cacheMs:60000,resetAt:()=>next,ready:()=>true,
     plans({term,after,intent}){
       const q='"'+term.replaceAll('"','')+'"'
@@ -87,7 +88,7 @@ export function github(token:()=>string,call=fetch,clock=Date.now):SearchProvide
       const headers:Record<string,string>={Accept:'application/vnd.github+json','User-Agent':'Tech-Radar'}
       const credential=token()
       if(credential)headers.Authorization='Bearer '+credential
-      const data=await repositories('https://api.github.com/search/repositories?'+params,headers)
+      const data=await repositories(repositoryEndpoint+'?'+params,headers)
       if(!Array.isArray(data.items))throw new UpstreamError('仓库响应格式异常')
       return data.items.filter((r:{private?:boolean})=>!r.private).map((r:{full_name:string,html_url:string,description?:string,created_at:string,topics?:string[],license?:{spdx_id:string}})=>{
         const [owner,product]=r.full_name.split('/')

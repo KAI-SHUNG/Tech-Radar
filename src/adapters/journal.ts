@@ -55,22 +55,24 @@ export function sqliteJournal(file:string):SearchJournal & {close():void}{
       try{
         if(run.state==='成功'){
           const baseline=!!run.sourceId&&last(run.key)?.success===undefined
-          const {at,next,state,count,detail,success,cursor,...job}=run
+          const {at,next,state,count,detail,success,cursor,hits=[],...job}=run
+          run.hits=hits
           const seen=new Set<string>()
           entries.forEach((entry,index)=>{
             const identity=hash([job.key,entry.url,entry.event])
-            const fingerprint=hash([entry.title,entry.text,entry.license,entry.tags,...(entry.review?[entry.review.verdict]:[])])
+            const fingerprint=hash([entry.title,entry.text,entry.license,entry.tags,...(entry.review?[entry.review.verdict]:[]),
+              ...(entry.author||entry.discussion?[entry.author,entry.discussion,entry.published]:[])])
             if(seen.has(identity))return
             seen.add(identity)
             const previous=db.prepare('SELECT fingerprint,data FROM evidence WHERE identity=? ORDER BY observed DESC,rowid DESC LIMIT 1').get(identity)
             if(previous?.fingerprint===fingerprint){
-              if(job.provider)(run.hits??=[]).push(JSON.parse(String(previous.data)).key)
+              hits.push(JSON.parse(String(previous.data)).key)
               return
             }
             const key=hash([identity,fingerprint,previous?.data])
             const item:Evidence={...entry,key,seen:previous?JSON.parse(String(previous.data)).seen:at,observed:at,rank:index+1,run:job,baseline}
             db.prepare('INSERT INTO evidence VALUES(?,?,?,?,?)').run(key,identity,fingerprint,JSON.stringify(item),at)
-            if(job.provider)(run.hits??=[]).push(key)
+            hits.push(key)
             run.count++
           })
           run.state=baseline?'建立基线':run.count?'有更新':'无更新'
