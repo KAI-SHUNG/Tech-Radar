@@ -1,0 +1,16 @@
+[Unit]
+Description=Tech Radar reports and local administration
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/tech-radar
+EnvironmentFile=%h/.config/tech-radar/service.env
+ExecStart=%h/.local/share/tech-radar/current/node %h/.local/share/tech-radar/current/src/main.ts
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

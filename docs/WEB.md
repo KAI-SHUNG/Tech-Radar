@@ -68,3 +68,7 @@
 ## 设计参考
 
 参考同机 DoToDo 的 `docs/05-web.md`、`docs/07-notifications.md` 与 `DoToDo-server/src/notify/`。沿用站点地址可配置、服务端生成通知、通道独立投递的思路。Tech-Radar 的深链指向报告版本，局部复用设计，不依赖 DoToDo 代码或运行环境。
+
+## Linux 只读入口
+
+同时设置 RADAR_PUBLIC_HOST、RADAR_PUBLIC_PORT 和 HTTPS RADAR_PUBLIC_URL 才开启第二个监听端口。公开入口只使用已提交报告的读取接口，按公开地址生成深链，不接收发布探测凭据和管理请求。WEB_BASE_URL 继续指向回环管理端，两个地址的路径前缀必须一致。见[部署说明](DEPLOYMENT.md)。

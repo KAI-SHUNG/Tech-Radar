@@ -1,0 +1,18 @@
+# Use a unique server_name, existing TLS certificate and the read-only address.
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name news.example.org;
+    ssl_certificate /path/to/fullchain.crt;
+    ssl_certificate_key /path/to/private.key;
+
+    location / {
+        limit_except GET { deny all; }
+        proxy_pass http://192.0.2.10:4174;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Radar-Check "";
+        proxy_set_header Authorization "";
+        proxy_set_header Cookie "";
+    }
+}

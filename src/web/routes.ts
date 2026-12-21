@@ -3,7 +3,7 @@ import type { Summary, View } from '../domain/report.ts'
 type Key = Pick<Summary,'reportId'|'revision'>
 const segment = encodeURIComponent
 
-export function routes(base: string) {
+export function routes(base: string, audience:'local'|'public'='local') {
   const url = new URL(base)
   if (!['http:', 'https:'].includes(url.protocol) || url.search || url.hash || url.username || url.password)
     throw new Error('Invalid webBaseUrl')
@@ -12,7 +12,7 @@ export function routes(base: string) {
   const version = (r: Key, view: View = 'human') =>
     library + '/' + segment(r.reportId) + '/revisions/' + segment(r.revision) + (view === 'ai' ? '/ai' : '')
   return {
-    prefix, library, search:prefix+'api/search', settings:prefix+'settings',config:prefix+'api/config',origin: url.origin,
+    audience,prefix, library, search:prefix+'api/search', settings:prefix+'settings',config:prefix+'api/config',origin: url.origin,
     monitor:prefix+'discover',activity:prefix+'api/discover',
     asset: (file:string) => prefix + 'assets/' + segment(file),
     version,

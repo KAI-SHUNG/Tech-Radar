@@ -18,9 +18,10 @@ export function layout(paths:Routes, title:string, content:string, mode:string) 
     <header><div class="header-inner">
       <a class="brand" href="${paths.library}"><b>${icon('Radar',25)}</b>Tech Radar</a>
       <span class="separator"></span><a class="navlink" href="${paths.library}">${icon('Layers',18)}报告库</a>
+      ${paths.audience==='public'?'<span class="local"><i></i>只读报告</span>':`
       <a class="discover-link" href="${paths.monitor}">发现</a>
       <a class="settings-link" href="${paths.settings}">${icon('Settings2',18)}雷达设置</a>
-      <span class="local"><i></i>本地运行</span>
+      <span class="local"><i></i>本地运行</span>`}
       ${mode==='index'||mode==='detail'?`<button class="show-preview" aria-haspopup="dialog">${icon('Bell')}通知预览</button>`:''}
     </div></header>
     ${content}

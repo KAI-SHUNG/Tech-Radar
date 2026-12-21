@@ -61,7 +61,14 @@ const inference=limits.model(backends[0],{infer:(input,signal)=>ai.model().infer
 const studies=research({db:work,reports:store,probe:probe.check,clock:Date.now,digest,
   gather:gather(pageReader(publicHttp),limits.search(backends[0]),limits.search(backends[1])),
   model:inference,name:modelName,authorize:l=>authorized(versions.get(),l)})
-const publicPaths=routes(env.value('RADAR_PUBLIC_URL')||paths.origin)
+const publicPaths=routes(env.value('RADAR_PUBLIC_URL')||paths.origin,'public')
+const publicHost=process.env.RADAR_PUBLIC_HOST
+const publicPort=Number(process.env.RADAR_PUBLIC_PORT)
+if(publicHost||process.env.RADAR_PUBLIC_PORT){
+  if(!publicHost||!Number.isInteger(publicPort)||publicPort<1||publicPort>65535||
+     !env.value('RADAR_PUBLIC_URL')||!publicPaths.origin.startsWith('https://')||publicPaths.prefix!==paths.prefix)
+    throw Error('Public listener requires host, port and HTTPS URL with matching path prefix')
+}
 const outbox=delivery({db:work,clock:Date.now,digest,versions,reports:store,records:studies.records,
   readable:r=>readable(publicPaths,r),
   link:(r,external)=>(external?publicPaths:paths).link(r),
@@ -70,11 +77,18 @@ const outbox=delivery({db:work,clock:Date.now,digest,versions,reports:store,reco
 const auto=automation({db:work,clock:Date.now,digest,versions,journal,studies,model:inference,templates:companies,outbox})
 const collector=collection(versions,adapter,journal)
 const monitor=discovery(versions,journal,collector,backends,Date.now,ai.status.modelRegistered?{model:ai.model(),name:modelName,quotaId:'deepseek'}:undefined,studies,auto,limits)
-const host=server(reader(store,store.notice),paths,probe,config,monitor)
+const reports=reader(store,store.notice)
+const host=server(reports,paths,probe,config,monitor)
 host.listen(port,'127.0.0.1')
 await once(host,'listening')
 try {
   for(const pair of samples().reverse()) await publish(store,probe.check,pair)
+  if(publicHost){
+    const site=server(reports,publicPaths)
+    site.listen(publicPort,publicHost)
+    await once(site,'listening')
+    console.log('Public reports',publicPaths.origin+publicPaths.library)
+  }
   console.log('Tech Radar',paths.origin+paths.library)
   let polling=false
   async function tick(){
