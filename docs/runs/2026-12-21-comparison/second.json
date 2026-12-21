@@ -1,0 +1,576 @@
+{
+  "revision": 8,
+  "counts": {
+    "reviewed": 40,
+    "relevant": 26,
+    "unrelated": 13,
+    "uncertain": 1,
+    "unavailable": 0
+  },
+  "queries": [
+    {
+      "at": "2026-12-21T09:46:43.588Z",
+      "provider": "deepseek",
+      "query": "12月21日 今日上线 2026年12月21日 科技产品 AI 应用 正式发布 重大更新 lang:en",
+      "sort": "相关性",
+      "language": "en",
+      "page": 1,
+      "count": 20,
+      "state": "有更新"
+    },
+    {
+      "at": "2026-12-21T09:46:44.557Z",
+      "provider": "github",
+      "query": "\"12月21日 今日上线\" in:description",
+      "sort": "stars",
+      "language": "*",
+      "page": 2,
+      "count": 0,
+      "state": "无更新"
+    },
+    {
+      "at": "2026-12-21T09:46:44.092Z",
+      "provider": "github",
+      "query": "\"12月21日 今日上线\" in:name,description,readme created:>=2026-12-14",
+      "sort": "updated",
+      "language": "*",
+      "page": 1,
+      "count": 0,
+      "state": "无更新"
+    },
+    {
+      "at": "2026-12-21T09:46:43.568Z",
+      "provider": "github",
+      "query": "\"12月21日 今日上线\" \"2026年12月21日 科技产品 AI 应用 正式发布 重大更新\" in:readme",
+      "sort": "best-match",
+      "language": "*",
+      "page": 1,
+      "count": 0,
+      "state": "无更新"
+    },
+    {
+      "at": "2026-12-21T09:46:41.370Z",
+      "provider": "deepseek",
+      "query": "12月21日 今日上线 2026年12月21日 科技产品 AI 应用 正式发布 重大更新 lang:zh",
+      "sort": "相关性",
+      "language": "zh",
+      "page": 1,
+      "count": 20,
+      "state": "有更新"
+    },
+    {
+      "at": "2026-12-21T09:46:41.391Z",
+      "provider": "github",
+      "query": "\"12月21日 今日上线\" in:description",
+      "sort": "stars",
+      "language": "*",
+      "page": 1,
+      "count": 0,
+      "state": "无更新"
+    }
+  ],
+  "candidates": [
+    {
+      "index": 1,
+      "title": "The BSC testnet will activate the Hooke hard fork on December 21, introducing quantum-resi",
+      "url": "https://en.theblockbeats.news/flash/383443"
+    },
+    {
+      "index": 2,
+      "title": "Introducing Gemini 4 Live and Gemini 4 Live Translate",
+      "url": "https://web.archive.org/web/20261202171528/https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/"
+    },
+    {
+      "index": 3,
+      "title": "美团旗下AI助手“小美”全新上线",
+      "url": "https://www.163.com/dy/article/LELRINVT0534A4SC.html"
+    },
+    {
+      "index": 4,
+      "title": "2026 · 12 · 21",
+      "url": "https://kimkj.com/newsletter/paper/daily-briefing-2026-12-21-en-slides-12-eea78a9a1a.pdf"
+    },
+    {
+      "index": 5,
+      "title": "美团AI个人助理“小美”全新上线",
+      "url": "https://www.yilantop.com/news/115372"
+    },
+    {
+      "index": 6,
+      "title": "Vividemo",
+      "url": "https://www.saaspa.ge/product/cmw4o69hv002fjp08l42qh8ou"
+    },
+    {
+      "index": 7,
+      "title": "Muse Video",
+      "url": "https://www.saaspa.ge/product/cmrr1zhxz0006ky04wjjck4z6"
+    },
+    {
+      "index": 8,
+      "title": "硬科技早报｜C919连上国产卫星；钉钉创始人再创业；手机厂考虑取消标配充电器",
+      "url": "https://www.163.com/dy/article/LELRNSFE051481US.html"
+    },
+    {
+      "index": 9,
+      "title": "腾讯混元发布新一代图像模型Hy Image3.5，国证港股通科技指数强势涨超2%",
+      "url": "https://cj.sina.com.cn/articles/view/5182171545/134e1a99902002m6dn"
+    },
+    {
+      "index": 10,
+      "title": "SeedanceTwo",
+      "url": "https://www.saaspa.ge/product/cmw24fw8v0010l508v9uflq35"
+    },
+    {
+      "index": 11,
+      "title": "美团(03690.HK)推全新「小美」App 可对话中直接完成筛选、比价、下单及履约跟进",
+      "url": "http://wdatacn.aastocks.com/stocks/news/aafn-con/NOW.1560571/popular-news/AAFN"
+    },
+    {
+      "index": 12,
+      "title": "12月21日AI全球眼：谷歌 “氦气” 模型掀起价格战；Meta 开源本地智能体；OpenAI 首推全双工视频-赛迪网",
+      "url": "https://www.ccidnet.com/AIqqy/1135581.jhtml"
+    },
+    {
+      "index": 13,
+      "title": "快手Yoola正式公测；TCL：已上线超1万个AI Agent｜早资道",
+      "url": "https://www.sohu.com/a/1117617908_120952561"
+    },
+    {
+      "index": 14,
+      "title": "快看-蓝鲸财经",
+      "url": "https://www.lanjinger.com/t/1797824401557889665"
+    },
+    {
+      "index": 15,
+      "title": "AI周报1214-1220｜苹果Siri团队正研发新一代AI智能体；2026年中国AR眼镜品牌出货量有望突破百万台",
+      "url": "https://m.bbwc.cn/article/2026/12/21/100152761_1.html"
+    },
+    {
+      "index": 16,
+      "title": "AI每日简报 2026-12-21",
+      "url": "https://kimkj.com/zh/ai-board-zh/"
+    },
+    {
+      "index": 17,
+      "title": "美团发布全新“小美”，推出基于 Personal Agent 架构的个人助理",
+      "url": "http://stock.10jqka.com.cn/hks/20261221/c683090237.shtml"
+    },
+    {
+      "index": 18,
+      "title": "人工智能、经济、国际冲突 每日简报 · 2026年12月21日 星期一（PDF 31页） - 每日简报 PDF",
+      "url": "https://kimkj.com/zh/daily-briefing-zh/"
+    },
+    {
+      "index": 19,
+      "title": "腾讯研究院AI速递 20261221",
+      "url": "https://www.sohu.com/a/1117475028_455313"
+    },
+    {
+      "index": 20,
+      "title": "科技快訊（2026年12月21日）",
+      "url": "https://www.hkcna.hk/hk/content/s6b288d7be4b0a99eedc710c0.html"
+    }
+  ],
+  "items": [
+    {
+      "key": "22e95cd93bc71c5ffc08ee4e178d28e0d6e50409addd4913b787c456beeea4bc",
+      "query": 0,
+      "rank": 20,
+      "published": null,
+      "observed": "2026-12-21T09:46:43.588Z",
+      "host": "agentspace.cc",
+      "verdict": "unrelated",
+      "candidate": 0
+    },
+    {
+      "key": "1997a45f650351c26210b983fac53fc0fcaf5295c01d04e63dd16570d1c11df6",
+      "query": 0,
+      "rank": 19,
+      "published": "2026-12-15T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:43.588Z",
+      "host": "llmgateway.io",
+      "verdict": "unrelated",
+      "candidate": 0
+    },
+    {
+      "key": "ec27e00e6ae37ea738aa1938e13544ef6a19087d9cca197a4ebb50366495b9bd",
+      "query": 0,
+      "rank": 18,
+      "published": "2026-12-07T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:43.588Z",
+      "host": "dev.to",
+      "verdict": "unrelated",
+      "candidate": 0
+    },
+    {
+      "key": "81ba42bfe369af1c34dccc1732baa36cab0d453d1a53e7a592036aaca80b2005",
+      "query": 0,
+      "rank": 17,
+      "published": null,
+      "observed": "2026-12-21T09:46:43.588Z",
+      "host": "langbot.ai",
+      "verdict": "uncertain",
+      "candidate": 0
+    },
+    {
+      "key": "330ec59615a72befe1639e6380de49b459a3e4b5f7c77a7ac400cd34678813c1",
+      "query": 0,
+      "rank": 16,
+      "published": "2026-11-30T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:43.588Z",
+      "host": "www.apkmirror.com",
+      "verdict": "unrelated",
+      "candidate": 0
+    },
+    {
+      "key": "f71e190c1d4ad9c402bfbb085a4d223eea0fc95efa9f92d3211818627988fcb0",
+      "query": 0,
+      "rank": 15,
+      "published": "2026-12-16T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:43.588Z",
+      "host": "www.aimodel.directory",
+      "verdict": "unrelated",
+      "candidate": 0
+    },
+    {
+      "key": "521fb60d5413658e6bb1f95083c3daeb1aed9198136994bcaa6363ee9c8e7954",
+      "query": 0,
+      "rank": 14,
+      "published": "2026-12-15T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:43.588Z",
+      "host": "www.alibabacloud.com",
+      "verdict": "unrelated",
+      "candidate": 0
+    },
+    {
+      "key": "e1612cb02212d584e684af0340a3f9af98fc302576ca478d356e00b001fc892a",
+      "query": 0,
+      "rank": 13,
+      "published": "2026-12-16T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:43.588Z",
+      "host": "straitly.ai",
+      "verdict": "unrelated",
+      "candidate": 0
+    },
+    {
+      "key": "907ba1828d1a08584b858d7167f516e08664b45c7e99509101e1b6c0f9c078ad",
+      "query": 0,
+      "rank": 12,
+      "published": "2026-12-17T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:43.588Z",
+      "host": "newreleases.io",
+      "verdict": "unrelated",
+      "candidate": 0
+    },
+    {
+      "key": "39a57aa28a404568f690cffb31346e5b5b6ac9e896f0d4a5931d71b812259baa",
+      "query": 0,
+      "rank": 11,
+      "published": "2026-12-10T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:43.588Z",
+      "host": "techdocs.akamai.com",
+      "verdict": "unrelated",
+      "candidate": 0
+    },
+    {
+      "key": "74dba4e1fb02a62e46e4865597a47566a52676f1bc4c91dd799cf5be2a6c2fa5",
+      "query": 0,
+      "rank": 10,
+      "published": "2026-12-16T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:43.588Z",
+      "host": "en.theblockbeats.news",
+      "verdict": "relevant",
+      "candidate": 1
+    },
+    {
+      "key": "a568fd153f9c90b1a1b6aa900f5a36d7ca9bf1953346f18dcdedb89dd77ca31d",
+      "query": 0,
+      "rank": 9,
+      "published": "2026-12-01T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:43.588Z",
+      "host": "www.afp.com",
+      "verdict": "unrelated",
+      "candidate": 0
+    },
+    {
+      "key": "dfbcb1aae71f9a89a1b97fe444fdbed9e3cc139d32701fe1f47b8ebc4c3c876e",
+      "query": 0,
+      "rank": 8,
+      "published": null,
+      "observed": "2026-12-21T09:46:43.588Z",
+      "host": "releases.sh",
+      "verdict": "unrelated",
+      "candidate": 0
+    },
+    {
+      "key": "a56e970a8483a4329342b69efe6e395f70f2804ad2db586bd451678fd848ed8b",
+      "query": 0,
+      "rank": 7,
+      "published": null,
+      "observed": "2026-12-21T09:46:43.588Z",
+      "host": "docs.qwencloud.com",
+      "verdict": "unrelated",
+      "candidate": 0
+    },
+    {
+      "key": "c6a736322a87cde81387f2864cf6da8b7a91766028e2cc870fad6814303d99ba",
+      "query": 0,
+      "rank": 6,
+      "published": null,
+      "observed": "2026-12-21T09:46:43.588Z",
+      "host": "www.saaspa.ge",
+      "verdict": "relevant",
+      "candidate": 10
+    },
+    {
+      "key": "3ea9ba7b6e4dc15c077df34a0b4a371e2c1257da5cb436efddec2632efa66637",
+      "query": 0,
+      "rank": 5,
+      "published": null,
+      "observed": "2026-12-21T09:46:43.588Z",
+      "host": "kimkj.com",
+      "verdict": "relevant",
+      "candidate": 4
+    },
+    {
+      "key": "2d85760432135a491330561c41a664b023d57d7eba3e01948e20d1eda2a2b3ed",
+      "query": 0,
+      "rank": 4,
+      "published": null,
+      "observed": "2026-12-21T09:46:43.588Z",
+      "host": "www.saaspa.ge",
+      "verdict": "relevant",
+      "candidate": 7
+    },
+    {
+      "key": "57ad634155e7ee66bbef9fb9883b6d524f8156454c5ced57735a83ed43586c7c",
+      "query": 0,
+      "rank": 3,
+      "published": null,
+      "observed": "2026-12-21T09:46:43.588Z",
+      "host": "www.saaspa.ge",
+      "verdict": "relevant",
+      "candidate": 6
+    },
+    {
+      "key": "ba36bd1b1a569290040b152e803ae17092c7f143b4401bd94921a312d8de3049",
+      "query": 0,
+      "rank": 2,
+      "published": null,
+      "observed": "2026-12-21T09:46:43.588Z",
+      "host": "piia.uacm.edu.mx",
+      "verdict": "unrelated",
+      "candidate": 0
+    },
+    {
+      "key": "0cbb76e5aab0ede2117d1ebbf52eca4bff96b43eafb4d3dca5e6e9746beb3d24",
+      "query": 0,
+      "rank": 1,
+      "published": "2026-12-01T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:43.588Z",
+      "host": "web.archive.org",
+      "verdict": "relevant",
+      "candidate": 2
+    },
+    {
+      "key": "506f42da6bcc78d6cd7f7b7fe80b5d3b28e2732f57f72951f6443cb3f075138e",
+      "query": 4,
+      "rank": 20,
+      "published": "2026-12-20T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:41.370Z",
+      "host": "guba.eastmoney.com",
+      "verdict": "relevant",
+      "candidate": 3
+    },
+    {
+      "key": "5910b576aca7660929e53a8b3df5ad04b762a068c63c452a5cbf0ea7766c9bf3",
+      "query": 4,
+      "rank": 19,
+      "published": "2026-12-20T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:41.370Z",
+      "host": "kimkj.com",
+      "verdict": "relevant",
+      "candidate": 18
+    },
+    {
+      "key": "b9d21e7118a8eb4c13da62ee950c9a4b17ec211a6ee7ce617363c65e74f71199",
+      "query": 4,
+      "rank": 18,
+      "published": "2026-12-20T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:41.370Z",
+      "host": "www.ccidnet.com",
+      "verdict": "relevant",
+      "candidate": 12
+    },
+    {
+      "key": "c624639d623fdf3cb651d0ddf0bd2b4c95f794c297654e23f1ea7ff0b6607f90",
+      "query": 4,
+      "rank": 17,
+      "published": "2026-12-20T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:41.370Z",
+      "host": "www.hkcna.hk",
+      "verdict": "relevant",
+      "candidate": 20
+    },
+    {
+      "key": "6aa9af20054bf70101bb087c572209b3c34c7ffcc071d3135b6fc14047244edb",
+      "query": 4,
+      "rank": 16,
+      "published": "2026-12-20T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:41.370Z",
+      "host": "m.bbwc.cn",
+      "verdict": "relevant",
+      "candidate": 15
+    },
+    {
+      "key": "1ec14a608ee286c7a8266d70fe3fe06b60186a15ee6b9018f4ed5b4ad2d384ab",
+      "query": 4,
+      "rank": 15,
+      "published": "2026-12-20T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:41.370Z",
+      "host": "www.sohu.com",
+      "verdict": "relevant",
+      "candidate": 19
+    },
+    {
+      "key": "909642ebdacc61bf9a769612aa2632113f6249760f8a8eb506025617a2279e1e",
+      "query": 4,
+      "rank": 14,
+      "published": "2026-12-20T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:41.370Z",
+      "host": "finance.sina.cn",
+      "verdict": "relevant",
+      "candidate": 3
+    },
+    {
+      "key": "137282ce0da8d0a6fefe9ce1fd30eb5c2007234f972b162c4461fac7de4f6a03",
+      "query": 4,
+      "rank": 13,
+      "published": "2026-12-19T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:41.370Z",
+      "host": "kimkj.com",
+      "verdict": "relevant",
+      "candidate": 16
+    },
+    {
+      "key": "e67049655eb39be8ad670d3d9b21ab52cdb2bb33aea2da061b6f1cdbf7782707",
+      "query": 4,
+      "rank": 12,
+      "published": "2026-12-20T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:41.370Z",
+      "host": "finance.eastmoney.com",
+      "verdict": "relevant",
+      "candidate": 3
+    },
+    {
+      "key": "e8537ca97ab8033df05b52e56977df4353d5c1b4d45b26210f049def758d837c",
+      "query": 4,
+      "rank": 11,
+      "published": "2026-12-20T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:41.370Z",
+      "host": "stock.10jqka.com.cn",
+      "verdict": "relevant",
+      "candidate": 17
+    },
+    {
+      "key": "f140c2a513f009f5cd3a63a502a3f6b1a32d54e94c1e00814f52a2f7390c2111",
+      "query": 4,
+      "rank": 10,
+      "published": "2026-12-20T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:41.370Z",
+      "host": "www.163.com",
+      "verdict": "relevant",
+      "candidate": 8
+    },
+    {
+      "key": "e96ae072ce18e7ec2a4e5d398ef4f19d8f10346dd2d1a44c96fad945c13e57ef",
+      "query": 4,
+      "rank": 9,
+      "published": null,
+      "observed": "2026-12-21T09:46:41.370Z",
+      "host": "www.lanjinger.com",
+      "verdict": "relevant",
+      "candidate": 14
+    },
+    {
+      "key": "abe130a5685515e4b62938980b1f13182a383d78df59c74b6178faa53315fc43",
+      "query": 4,
+      "rank": 8,
+      "published": "2026-12-20T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:41.370Z",
+      "host": "www.sohu.com",
+      "verdict": "relevant",
+      "candidate": 13
+    },
+    {
+      "key": "3612d18ab1752d8d201397873d8d6ef9ac5ea8269583c3a96a4150ee5254aba5",
+      "query": 4,
+      "rank": 7,
+      "published": "2026-12-20T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:41.370Z",
+      "host": "cj.sina.com.cn",
+      "verdict": "relevant",
+      "candidate": 9
+    },
+    {
+      "key": "33cfb8b8d151afb0f5055f0ecec0aeb92f74e9c11cc931871d3f039d6235387c",
+      "query": 4,
+      "rank": 6,
+      "published": "2026-12-20T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:41.370Z",
+      "host": "wdatacn.aastocks.com",
+      "verdict": "relevant",
+      "candidate": 11
+    },
+    {
+      "key": "ce233a2abc8a1e5fc34a2f0d208b43845c918e2794e7d61da83dd045f29f8818",
+      "query": 4,
+      "rank": 5,
+      "published": "2026-12-20T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:41.370Z",
+      "host": "news.qq.com",
+      "verdict": "relevant",
+      "candidate": 3
+    },
+    {
+      "key": "eff3811b408ea5c2f3c96d7fcaa6d19cb0de079e2fa67c5f98325cb463c1a97e",
+      "query": 4,
+      "rank": 4,
+      "published": "2026-12-20T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:41.370Z",
+      "host": "news.qq.com",
+      "verdict": "relevant",
+      "candidate": 3
+    },
+    {
+      "key": "e59a055165eefedeb48edbad7ba97d28e6d62cfe0d65c2d5e2889a4cc6353835",
+      "query": 4,
+      "rank": 3,
+      "published": "2026-12-20T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:41.370Z",
+      "host": "www.sohu.com",
+      "verdict": "relevant",
+      "candidate": 3
+    },
+    {
+      "key": "ab84d2646b42f361805c40d768478e47ea7493d6a95ea86207092c5244251d6f",
+      "query": 4,
+      "rank": 2,
+      "published": "2026-12-20T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:41.370Z",
+      "host": "www.yilantop.com",
+      "verdict": "relevant",
+      "candidate": 5
+    },
+    {
+      "key": "364912e498cc1dee93dde6f0fceacfa8c5b09520d56ca60573ccd13626b144f9",
+      "query": 4,
+      "rank": 1,
+      "published": "2026-12-20T16:00:00+00:00",
+      "observed": "2026-12-21T09:46:41.370Z",
+      "host": "www.163.com",
+      "verdict": "relevant",
+      "candidate": 3
+    }
+  ]
+}

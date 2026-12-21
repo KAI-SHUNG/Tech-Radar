@@ -1,0 +1,767 @@
+[
+  {
+    "id": "reference-0",
+    "model": "deepseek-flash",
+    "at": 1797846443483,
+    "revision": 8,
+    "version": "radar-judge-v2",
+    "summary": "美团于12月21日在iOS和Android上线全新助手“小美”，将日历、持续记忆、语音与生活服务下单履约接入同一助手，并新增AI钱包。",
+    "decision": "仅第1条材料，无其他报道可比较，按单一事件处理。",
+    "axes": [
+      {
+        "name": "重要性",
+        "coverage": 60,
+        "low": 48,
+        "high": 88,
+        "items": [
+          {
+            "score": 4,
+            "refs": [
+              1
+            ],
+            "reason": "将日历、记忆、语音与下单履约整合进同一助手，减少跨应用步骤",
+            "label": "工作方式改变",
+            "weight": 35
+          },
+          {
+            "score": 4,
+            "refs": [
+              1
+            ],
+            "reason": "覆盖美团生活服务多类高频场景，面向广泛用户群体",
+            "label": "影响面",
+            "weight": 25
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "无独立实测或复测证据",
+            "label": "独立验证",
+            "weight": 20
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "无同来源多时间窗口数据，无法判断增速",
+            "label": "热度增速",
+            "weight": 20
+          }
+        ]
+      },
+      {
+        "name": "复刻价值",
+        "coverage": 0,
+        "low": 0,
+        "high": 100,
+        "items": [
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "未提供开源对比或缺口证据",
+            "label": "开源缺口",
+            "weight": 30
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "无具体用户反馈或需求证据",
+            "label": "真实需求",
+            "weight": 25
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "无公开基线或组件可获得性证据",
+            "label": "一周可行性",
+            "weight": 20
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "无公开用例或验收基准",
+            "label": "可测试性",
+            "weight": 15
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "无接口稳定性或维护成本证据",
+            "label": "维护可承受性",
+            "weight": 10
+          }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "key": "ref-0",
+        "title": "美团全新小美与 AI 钱包",
+        "url": "https://finance.sina.com.cn/tech/roll/2026-12-21/doc-inkewqsy1268142.shtml"
+      }
+    ],
+    "members": [
+      "reference-0"
+    ]
+  },
+  {
+    "id": "reference-1",
+    "model": "deepseek-flash",
+    "at": 1797846444850,
+    "revision": 8,
+    "version": "radar-judge-v2",
+    "summary": "阿里云万镜一刻于12月21日扩展至个人视频创作者，推出两档会员，并联合首发视频生成模型HappyWan。",
+    "decision": "仅第1条材料，无其他报道可比较，按单一事件处理。",
+    "axes": [
+      {
+        "name": "重要性",
+        "coverage": 0,
+        "low": 0,
+        "high": 100,
+        "items": [
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "未说明具体工作流程变化",
+            "label": "工作方式改变",
+            "weight": 35
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "仅提及面向个人创作者，无使用场景证据",
+            "label": "影响面",
+            "weight": 25
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "无独立复测或实测证据",
+            "label": "独立验证",
+            "weight": 20
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "无同来源多时间窗口数据",
+            "label": "热度增速",
+            "weight": 20
+          }
+        ]
+      },
+      {
+        "name": "复刻价值",
+        "coverage": 0,
+        "low": 0,
+        "high": 100,
+        "items": [
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "未涉及开源实现或缺口",
+            "label": "开源缺口",
+            "weight": 30
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "无用户反馈或需求证据",
+            "label": "真实需求",
+            "weight": 25
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "未说明组件与复现路径",
+            "label": "一周可行性",
+            "weight": 20
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "无验收步骤或基准",
+            "label": "可测试性",
+            "weight": 15
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "无依赖与维护信息",
+            "label": "维护可承受性",
+            "weight": 10
+          }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "key": "ref-1",
+        "title": "阿里云万镜一刻与 HappyWan",
+        "url": "https://weibo.com/2/detail/5378562966160387"
+      }
+    ],
+    "members": [
+      "reference-1"
+    ]
+  },
+  {
+    "id": "reference-2",
+    "model": "deepseek-flash",
+    "at": 1797846445870,
+    "revision": 8,
+    "version": "radar-judge-v2",
+    "summary": "华为终端云服务宣布小艺 Work Beta 上线鸿蒙手表，用户可在手表发起工作任务、跨设备接续办公并实时接收任务状态。",
+    "decision": "仅第1条材料，无其他报道可比较，按单一事件处理。",
+    "axes": [
+      {
+        "name": "重要性",
+        "coverage": 60,
+        "low": 36,
+        "high": 76,
+        "items": [
+          {
+            "score": 3,
+            "refs": [
+              1
+            ],
+            "reason": "手表发起任务并跨设备接续，减少切换步骤，但未证实完成过去不可行工作",
+            "label": "工作方式改变",
+            "weight": 35
+          },
+          {
+            "score": 3,
+            "refs": [
+              1
+            ],
+            "reason": "面向鸿蒙手表办公用户，属一个群体常见场景，未见多群体证据",
+            "label": "影响面",
+            "weight": 25
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "无独立实测或复测材料",
+            "label": "独立验证",
+            "weight": 20
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "无同来源多时间窗口数据，无法判断增速",
+            "label": "热度增速",
+            "weight": 20
+          }
+        ]
+      },
+      {
+        "name": "复刻价值",
+        "coverage": 0,
+        "low": 0,
+        "high": 100,
+        "items": [
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "未提供开源实现或缺口证据",
+            "label": "开源缺口",
+            "weight": 30
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "无具体用户反馈或需求证据",
+            "label": "真实需求",
+            "weight": 25
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "未说明依赖与可复现组件",
+            "label": "一周可行性",
+            "weight": 20
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "无公开用例或验收基准",
+            "label": "可测试性",
+            "weight": 15
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "无接口稳定性或维护成本证据",
+            "label": "维护可承受性",
+            "weight": 10
+          }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "key": "ref-2",
+        "title": "华为小艺 Work Beta 上线鸿蒙手表",
+        "url": "https://www.ithome.com/1/045/102.htm"
+      }
+    ],
+    "members": [
+      "reference-2"
+    ]
+  },
+  {
+    "id": "reference-3",
+    "model": "deepseek-flash",
+    "at": 1797846447024,
+    "revision": 8,
+    "version": "radar-judge-v2",
+    "summary": "赛豆 AIVA ME7 于 12 月 21 日发布会开启预订，为首款量产车型，将豆包引入汽车座舱，预售价 25 万至 35 万元，尚未交付。",
+    "decision": "仅第 1 条材料，无其他报道可比较，按单一事件处理。",
+    "axes": [
+      {
+        "name": "重要性",
+        "coverage": 0,
+        "low": 0,
+        "high": 100,
+        "items": [
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "仅预订信息，未说明座舱工作方式变化",
+            "label": "工作方式改变",
+            "weight": 35
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "未提供实际使用场景或用户覆盖证据",
+            "label": "影响面",
+            "weight": 25
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "无独立实测或复测证据",
+            "label": "独立验证",
+            "weight": 20
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "无同来源多时间窗口数据",
+            "label": "热度增速",
+            "weight": 20
+          }
+        ]
+      },
+      {
+        "name": "复刻价值",
+        "coverage": 0,
+        "low": 0,
+        "high": 100,
+        "items": [
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "未涉及开源实现或缺口",
+            "label": "开源缺口",
+            "weight": 30
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "无用户反馈或需求证据",
+            "label": "真实需求",
+            "weight": 25
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "未提供可复现组件或基线",
+            "label": "一周可行性",
+            "weight": 20
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "无验收步骤或公开基准",
+            "label": "可测试性",
+            "weight": 15
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "无依赖与维护成本证据",
+            "label": "维护可承受性",
+            "weight": 10
+          }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "key": "ref-3",
+        "title": "赛豆 AIVA ME7 开启预订",
+        "url": "https://www.ithome.com/1/045/159.htm"
+      }
+    ],
+    "members": [
+      "reference-3"
+    ]
+  },
+  {
+    "id": "event:紫东太初发布并开源多模态具身基座模型zdtaichu5 1 4b",
+    "model": "deepseek-flash",
+    "at": 1797846448302,
+    "revision": 8,
+    "version": "radar-judge-v2",
+    "summary": "紫东太初发布并开源多模态具身基座模型ZDTaichu5.1-4B，面向物理世界理解与长程具身行动，融合空间推理、任务规划、具身代码生成与机器人动作控制，支持单/双臂机器人及灵巧手自主操作，强调连续规划、自主执行与失败恢复闭环。",
+    "decision": "两篇均报道紫东太初同日发布并开源ZDTaichu5.1-4B，产品、版本与事件一致，第2篇为证券时报转述，可合并。",
+    "axes": [
+      {
+        "name": "重要性",
+        "coverage": 60,
+        "low": 43,
+        "high": 83,
+        "items": [
+          {
+            "score": 4,
+            "refs": [
+              1
+            ],
+            "reason": "宣称构建感知到执行反馈闭环，支持长程自主操作，但无实测佐证",
+            "label": "工作方式改变",
+            "weight": 35
+          },
+          {
+            "score": 3,
+            "refs": [
+              1
+            ],
+            "reason": "面向单/双臂机器人与灵巧手等具身场景，属特定群体常见场景",
+            "label": "影响面",
+            "weight": 25
+          },
+          {
+            "score": null,
+            "refs": [
+              1,
+              2
+            ],
+            "reason": "两篇均为发布通稿，无独立复测或第三方验证",
+            "label": "独立验证",
+            "weight": 20
+          },
+          {
+            "score": null,
+            "refs": [
+              1,
+              2
+            ],
+            "reason": "无同来源同口径多时间窗口数据，无法判断增速",
+            "label": "热度增速",
+            "weight": 20
+          }
+        ]
+      },
+      {
+        "name": "复刻价值",
+        "coverage": 0,
+        "low": 0,
+        "high": 100,
+        "items": [
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "未提供开源对比或等价实现证据，缺口无法判定",
+            "label": "开源缺口",
+            "weight": 30
+          },
+          {
+            "score": null,
+            "refs": [
+              1,
+              2
+            ],
+            "reason": "无具体用户反馈或需求证据",
+            "label": "真实需求",
+            "weight": 25
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "未说明依赖组件与复现路径，一周可行性无证据",
+            "label": "一周可行性",
+            "weight": 20
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "未给出公开用例、基准或可重复验收步骤",
+            "label": "可测试性",
+            "weight": 15
+          },
+          {
+            "score": null,
+            "refs": [
+              1
+            ],
+            "reason": "无接口稳定性或维护成本证据",
+            "label": "维护可承受性",
+            "weight": 10
+          }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "key": "a7772929125037e5bb3e4777d1aa115d9c5d68b541cefc841f0382dad82b51dd",
+        "title": "紫东太初发布并开源多模态具身基座模型ZDTaichu5.1-4B",
+        "url": "https://www.yicai.com/brief/103499194.html"
+      },
+      {
+        "key": "a5be2ee6da0a50711716cbd8b6bcaecce34cdc77fb017c7e77a393fe7b472e88",
+        "title": "紫东太初发布并开源ZDTaichu5.1-4B",
+        "url": "https://www.163.com/dy/article/LEM1Q36L053469RG.html"
+      }
+    ],
+    "members": [
+      "event:紫东太初发布并开源多模态具身基座模型zdtaichu5 1 4b",
+      "event:紫东太初发布并开源zdtaichu5 1 4b"
+    ]
+  },
+  {
+    "id": "event:美团旗下ai助手 小美 全新上线",
+    "model": "deepseek-flash",
+    "at": 1797846449800,
+    "revision": 8,
+    "version": "radar-judge-v2",
+    "summary": "美团于12月21日推出全新“小美”App，基于Personal Agent架构，具备持续记忆、情景感知与跨时间执行能力，可连接日历、邮箱等工具，并在对话中完成筛选、比价、下单及履约跟进，同时推出AI钱包。",
+    "decision": "五篇均报道美团全新“小美”App上线，核心事实一致，属同一产品发布事件，可合并。",
+    "axes": [
+      {
+        "name": "重要性",
+        "coverage": 60,
+        "low": 48,
+        "high": 88,
+        "items": [
+          {
+            "score": 4,
+            "refs": [
+              1,
+              3,
+              5
+            ],
+            "reason": "从信息检索升级为对话内完成筛选、比价、下单与履约闭环，减少关键步骤。",
+            "label": "工作方式改变",
+            "weight": 35
+          },
+          {
+            "score": 4,
+            "refs": [
+              1,
+              3,
+              5
+            ],
+            "reason": "覆盖饮食、采买、出行等日常高频场景，面向全国生活服务用户。",
+            "label": "影响面",
+            "weight": 25
+          },
+          {
+            "score": null,
+            "refs": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "reason": "均为厂商发布与媒体转述，无独立实测或复测证据。",
+            "label": "独立验证",
+            "weight": 20
+          },
+          {
+            "score": null,
+            "refs": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "reason": "无同来源、同口径多时间窗口数据，无法判断热度增速。",
+            "label": "热度增速",
+            "weight": 20
+          }
+        ]
+      },
+      {
+        "name": "复刻价值",
+        "coverage": 0,
+        "low": 0,
+        "high": 100,
+        "items": [
+          {
+            "score": null,
+            "refs": [
+              1,
+              3,
+              5
+            ],
+            "reason": "未提供开源对比或等价实现证据，无法判断开源缺口。",
+            "label": "开源缺口",
+            "weight": 30
+          },
+          {
+            "score": null,
+            "refs": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "reason": "无具体用户反馈或需求证据，无法判断真实需求。",
+            "label": "真实需求",
+            "weight": 25
+          },
+          {
+            "score": null,
+            "refs": [
+              1,
+              3,
+              5
+            ],
+            "reason": "未披露技术组件与实现细节，无法评估一周可行性。",
+            "label": "一周可行性",
+            "weight": 20
+          },
+          {
+            "score": null,
+            "refs": [
+              1,
+              3,
+              5
+            ],
+            "reason": "无公开用例、验收步骤或基准，无法评估可测试性。",
+            "label": "可测试性",
+            "weight": 15
+          },
+          {
+            "score": null,
+            "refs": [
+              1,
+              3,
+              5
+            ],
+            "reason": "未披露接口稳定性与维护成本，无法评估维护可承受性。",
+            "label": "维护可承受性",
+            "weight": 10
+          }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "key": "364912e498cc1dee93dde6f0fceacfa8c5b09520d56ca60573ccd13626b144f9",
+        "title": "美团旗下AI助手“小美”全新上线",
+        "url": "https://www.163.com/dy/article/LELRINVT0534A4SC.html"
+      },
+      {
+        "key": "ab84d2646b42f361805c40d768478e47ea7493d6a95ea86207092c5244251d6f",
+        "title": "美团AI个人助理“小美”全新上线",
+        "url": "https://www.yilantop.com/news/115372"
+      },
+      {
+        "key": "33cfb8b8d151afb0f5055f0ecec0aeb92f74e9c11cc931871d3f039d6235387c",
+        "title": "美团(03690.HK)推全新「小美」App 可对话中直接完成筛选、比价、下单及履约跟进",
+        "url": "http://wdatacn.aastocks.com/stocks/news/aafn-con/NOW.1560571/popular-news/AAFN"
+      },
+      {
+        "key": "e96ae072ce18e7ec2a4e5d398ef4f19d8f10346dd2d1a44c96fad945c13e57ef",
+        "title": "快看-蓝鲸财经",
+        "url": "https://www.lanjinger.com/t/1797824401557889665"
+      },
+      {
+        "key": "e8537ca97ab8033df05b52e56977df4353d5c1b4d45b26210f049def758d837c",
+        "title": "美团发布全新“小美”，推出基于 Personal Agent 架构的个人助理",
+        "url": "http://stock.10jqka.com.cn/hks/20261221/c683090237.shtml"
+      }
+    ],
+    "members": [
+      "event:美团旗下ai助手 小美 全新上线",
+      "event:美团ai个人助理 小美 全新上线",
+      "event:美团 03690 hk 推全新 小美 app 可对话中直接完成筛选 比价 下单及履约跟进",
+      "event:快看 蓝鲸财经",
+      "event:美团发布全新 小美 推出基于 personal agent 架构的个人助理"
+    ]
+  }
+]
