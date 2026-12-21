@@ -33,7 +33,7 @@ try {
     const db=configStore(':memory:',seed)
     const journal=sqliteJournal(':memory:')
     const monitor=discovery(db,journal,collection(db,async s=>({address:s.endpoint,entries:[]}),journal),[
-      {provider:deepseek(()=>'test',async()=>Response.json({results:[{title:'Test Radar',url:'https://example.org/1'}]})),daily:5,
+      {provider:deepseek(()=>'test',async()=>Response.json({results:[{title:'Test Radar',url:'https://example.org/1'}]})),daily:null,
         review:async(_,__,rows)=>rows.map(e=>({...e,review:{verdict:'relevant',reason:'测试产品符合主题'}}))}
     ],Date.now,{quotaId:'deepseek',name:'fixture',model:{async infer(){
       const ratings=Object.fromEntries(axes.flatMap(a=>a.criteria.map(([key])=>[key,{score:null,refs:[],reason:'材料不足'}])))
@@ -164,6 +164,10 @@ try {
       const forbidden=await context.request.post(paths.origin+paths.config,{data:{}})
       assert.equal(forbidden.status(),403)
       await p.getByText('发现',{exact:true}).click()
+      await p.getByText('搜索服务与配额',{exact:true}).click()
+      await p.locator('#providers').getByText(/本地不限次/).waitFor()
+      assert.equal(await p.locator('#limits input').count(),0)
+      await p.getByText('搜索服务与配额',{exact:true}).click()
       await click('立即检查')
       await p.getByText('建立基线',{exact:true}).first().waitFor()
       await p.getByLabel('主动搜索').fill('Test Radar')

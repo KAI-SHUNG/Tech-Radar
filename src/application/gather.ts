@@ -1,6 +1,6 @@
 import {checkedUrl,type Material} from '../domain/brief.ts'
 import type {Gather} from './research.ts'
-import type {SearchProvider} from './discovery.ts'
+import type {SearchProvider} from './searchPorts.ts'
 
 export type ReadPage=(url:string)=>Promise<{text:string,links:Material[]}>
 export function gather(read:ReadPage,web:SearchProvider,repos:SearchProvider):Gather{
@@ -38,7 +38,7 @@ export function gather(read:ReadPage,web:SearchProvider,repos:SearchProvider):Ga
     }else gaps.push('原页无法解析，保留来源摘要。')
     const pages:Material[]=sources.filter(s=>s.kind==='支持文档').slice(0,2)
     responses.forEach((r,i)=>{
-      if(r.status==='rejected'&&r.reason instanceof Error&&r.reason.message.startsWith('配额')){
+      if(r.status==='rejected'&&r.reason instanceof Error&&/配额|限流/.test(r.reason.message)){
         gaps.push(searches[i].kind+'补查受配额或限流限制。')
         return
       }

@@ -18,7 +18,7 @@ test('Skydive only: blind recall, owner identity, provider swap, selection, quot
   const now=()=>Date.parse('2026-12-19T12:00:00Z')
   const poll=collection(db,async s=>({address:s.endpoint,entries:[]}),journal,now)
   const queries:string[]=[]
-  const replacement:SearchProvider={...github(()=>''),id:'snapshot',async search(request){
+  const replacement:SearchProvider={...github(()=>''),id:'snapshot',cacheMs:0,async search(request){
     queries.push(request.query)
     return snapshot.filter(s=>s.run.query===request.query&&s.run.page===request.page)
   }}

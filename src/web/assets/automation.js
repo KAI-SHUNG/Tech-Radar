@@ -21,7 +21,7 @@ export function automation(root,{auto,revision,topics},node,refresh,time){
   title.append(node('h2','官方动态 · '+(settings.enabled?'自动调研中':'自动调研已关闭')))
   const panel=node('details')
   panel.append(node('summary','监控与通知设置'))
-  panel.append(node('p','从已订阅的公开官方来源识别新品，每批优先调研 1 项。筛选、补查和报告共用每日配额。首次基线仅预览。'))
+  panel.append(node('p','从已订阅的公开官方来源识别新品，每批优先调研 1 项。筛选、补查和报告可能产生 API 费用。首次基线仅预览。'))
   const line=node('div','','station')
   const enabled=field(line,'自动调研',settings.enabled)
   const days=field(line,'回看天数',settings.days)

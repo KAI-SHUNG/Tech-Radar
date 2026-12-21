@@ -1,34 +1,17 @@
-import {execute,UpstreamError,type Entry,type Job,type Journal,type Collection} from './collection.ts'
+import {execute,type Job,type Collection} from './collection.ts'
 import {rank} from '../domain/ranking.ts'
 import {requireValid} from '../domain/validation.ts'
 import {topicDefaults} from '../domain/topics.ts'
 import type {Versions} from './config.ts'
-import type {Reviewer} from './review.ts'
 import type {Automation} from './automation.ts'
 import type {Research} from './research.ts'
-import {assessed,panel,evaluate,type Judge,type Assessments} from './judge.ts'
-import {searchContext,type SearchContext} from '../domain/relevance.ts'
+import {assessed,panel,evaluate,type Judge} from './judge.ts'
+import {searchContext} from '../domain/relevance.ts'
 
-export type RequestPlan={query:string,language:string,page:number,sort:string,field?:string}
-export interface SearchProvider{
-  id:string
-  name:string
-  perMinute?:number
-  ready():boolean
-  requiresReview?:boolean
-  plans(input:{term:string,languages:string[],exclude:string[],after:string,context?:SearchContext,intent?:string}):RequestPlan[]
-  search(plan:RequestPlan):Promise<Entry[]>
-  expand?(term:string,entries:Entry[]):RequestPlan|undefined
-}
-export type Backend={provider:SearchProvider,daily:number,review?:Reviewer,manualOnly?:boolean}
-export interface SearchJournal extends Journal,Assessments{
-  selected():string[]
-  select(id:string,chosen:boolean,snapshot:unknown):void
-  reserve(provider:string,day:string,max:number):boolean
-  availableAt(provider:string):number
-  defer(provider:string,until:number):void
-}
-export function discovery(store:Versions,journal:SearchJournal,collection:Collection,backends:Backend[],clock=Date.now,judge?:Judge,studies?:Research,auto?:Automation){
+import {budget} from './budget.ts'
+import type {SearchJournal,Backend} from './searchPorts.ts'
+export type {RequestPlan,SearchProvider,Backend,SearchJournal} from './searchPorts.ts'
+export function discovery(store:Versions,journal:SearchJournal,collection:Collection,backends:Backend[],clock=Date.now,judge?:Judge,studies?:Research,auto?:Automation,meter=budget(store,journal,clock)){
   const run=execute(journal,clock)
   const busy=new Set<string>()
   function candidates(){
@@ -41,8 +24,7 @@ export function discovery(store:Versions,journal:SearchJournal,collection:Collec
     const cfg=store.get()
     return {...collection.state(),candidates:candidates(),busy:busy.size>0,judge:judge?.name,studies:studies?.records(),auto:auto?.state(),
       topics:cfg.topics.filter(t=>t.enabled).map(({id,name})=>({id,name})),
-      revision:cfg.revision,providers:backends.map(({provider:p,daily,manualOnly,review})=>({id:p.id,name:p.name,ready:p.ready(),manualOnly,blocked:p.requiresReview&&!review,
-        max:daily,daily:Math.min(daily,cfg.limits?.[p.id]??daily)}))}
+      revision:cfg.revision,providers:backends.map(backend=>meter.status(backend))}
   }
   async function search(term?:string,contextId?:string,intent=''){
     const cfg=store.get()
@@ -60,31 +42,29 @@ export function discovery(store:Versions,journal:SearchJournal,collection:Collec
     try{
       const topics=term?[{...(topic||topicDefaults),id:'quick',name:term,includeAny:[term],aliases:[]}]:cfg.topics.filter(t=>t.enabled&&t.search.enabled)
       const after=new Date(clock()-7*86400000).toISOString().slice(0,10)
-      await Promise.all(backends.map(async({provider:p,daily:max,review,manualOnly})=>{
+      await Promise.all(backends.map(async backend=>{
+        const {provider:p,review,manualOnly}=backend
         if(!term&&manualOnly)return
-        const daily=Math.min(max,cfg.limits?.[p.id]??max)
-        if(!daily)return
+        if(meter.daily(backend)===0)return
         if(!p.ready()){issues.add(p.name+' 缺少密钥');return}
         if(p.requiresReview&&!review){issues.add(p.name+' 审查服务未配置');return}
-        const reserve=()=>journal.reserve(p.id,new Date(clock()).toISOString().slice(0,10),daily)
+        let reused=false
+        const service=meter.search(backend,0,()=>{reused=true})
         for(const t of topics){
           const context=intent?{zh:intent,en:intent}:searchContext(term?topic:t)
           const terms=[...new Set([...t.includeAny,...t.aliases])]
           for(const word of terms){
             const plans=p.plans({term:word,languages:t.languages,exclude:t.excludeAny,after,context,intent})
             for(const request of plans){
-              if(journal.availableAt(p.id)>clock()){issues.add(p.name+' 限流中，请稍后重试');return}
               if(store.get().revision!==cfg.revision){issues.add('配置已变化');return}
               const key=JSON.stringify([p.id,t.id,word,request.query,request.sort,request.page,...(contextId?[contextId]:[]),...(intent?[intent]:[])])
               const job:Job={...request,key,label:t.name+' · '+p.name,minutes:t.search.everyMinutes,revision:cfg.revision,provider:p.id,topicId:t.id,term:word,contextId,intent}
               const result=await run(job,async()=>{
-                if(p.perMinute&&!journal.reserve(p.id+':minute',String(Math.floor(clock()/60000)),p.perMinute))
-                  throw new UpstreamError('分钟配额用尽',60000-clock()%60000)
-                if(!reserve())throw new UpstreamError('当日配额用尽',86400000-clock()%86400000)
-                let entries=await p.search(request)
-                let audit=''
+                reused=false
+                let entries=await service.search(request)
+                let audit=reused?' · 复用近期查询':''
                 if(review&&entries.length){
-                  const allowed=store.get().revision===cfg.revision&&reserve()
+                  const allowed=store.get().revision===cfg.revision&&meter.tryReserve(backend)
                   try{
                     if(!allowed)throw Error()
                     entries=await review(word,intent||topic?.name||(!term?t.name:Object.values(context).join(' / ')),entries)
@@ -108,8 +88,7 @@ export function discovery(store:Versions,journal:SearchJournal,collection:Collec
               },!!term)
               for(const key of result?.hits||[])hits.add(key)
               if(result?.state==='限流'){
-                issues.add(p.name+' '+result.detail)
-                journal.defer(p.id,result.next)
+                issues.add(p.name+' '+result.detail+'，'+new Date(result.next).toLocaleTimeString('zh-CN',{hour12:false})+' 后可重试')
                 return
               }
               if(result?.state==='失败'){issues.add(p.name+' '+result.detail);break}
@@ -139,8 +118,7 @@ export function discovery(store:Versions,journal:SearchJournal,collection:Collec
       const publicEvidence=journal.evidence().filter(e=>!e.run.sourceId||!restricted.has(e.run.sourceId))
       const docs=panel(anchor,rows.filter(c=>!c.chosen&&!c.judgment),publicEvidence)
       requireValid(docs.length,'没有可评审证据')
-      const limit=Math.min(backend.daily,cfg.limits?.[judge.quotaId]??backend.daily)
-      requireValid(journal.availableAt(judge.quotaId)<=clock()&&journal.reserve(judge.quotaId,new Date(clock()).toISOString().slice(0,10),limit),'评审额度不足或限流中')
+      requireValid(meter.tryReserve(backend),'评审额度不足或限流中')
       busy.add('judge')
       try{
         const result=await evaluate(judge,docs,cfg.revision,clock())
@@ -153,11 +131,10 @@ export function discovery(store:Versions,journal:SearchJournal,collection:Collec
     else if(input.action==='limit'){
       const cfg=store.get()
       const backend=backends.find(b=>b.provider.id===input.id)
-      requireValid(backend&&typeof input.limit==='number'&&Number.isSafeInteger(input.limit)&&input.limit>=0&&input.limit<=backend.daily,'超出服务端配额范围')
+      requireValid(backend&&backend.daily!==null&&typeof input.limit==='number'&&Number.isSafeInteger(input.limit)&&input.limit>=0&&input.limit<=backend.daily,'超出服务端配额范围')
       requireValid(input.revision===cfg.revision,'版本冲突，请刷新')
       const limits={...cfg.limits,[backend.provider.id]:input.limit}
       requireValid(store.append({...cfg,limits,revision:cfg.revision+1},backend.provider.name+' 日配额 · '+input.limit),'版本冲突，请刷新')
-      if(input.limit>(cfg.limits?.[backend.provider.id]??backend.daily))journal.defer(backend.provider.id,0)
     }
     else if(input.action==='search'){
       requireValid(typeof input.term==='string'&&input.term.trim()&&input.term.length<=100,'请输入 1–100 字的搜索词')

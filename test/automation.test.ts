@@ -168,7 +168,7 @@ test('optional searches leave the last shared call for report generation',async 
   const web=quota.search(backend,1)
   const request={language:'en',page:1,query:'query',sort:'relevance'}
   await web.search(request)
-  assert.throws(()=>web.search(request),/配额/)
+  await assert.rejects(web.search(request),/配额/)
   const m=quota.model(backend,{infer:async()=>true})
   const infer=()=>m.infer({text:'',instruction:'',schema:{}},new AbortController().signal)
   assert.equal(await infer(),true)

@@ -38,7 +38,12 @@ export function execute(journal:Journal,clock:()=>number){
     const previous=journal.last(job.key)
     const now=clock()
     const next=previous&&previous.minutes!==job.minutes&&previous.state!=='限流'?previous.at+job.minutes*60000:previous?.next
-    if(active.has(job.key)||previous&&next&&now<next&&(!force||previous.state==='限流'))return
+    if(active.has(job.key))return
+    if(previous&&next&&now<next){
+      if(!force)return
+      if(previous.state==='限流'&&!job.provider)return
+      // Interactive provider requests still pass through the shared meter and its cooldown.
+    }
     active.add(job.key)
     try{
       const base={...job,count:0,at:now,next:now+job.minutes*60000}
@@ -49,7 +54,7 @@ export function execute(journal:Journal,clock:()=>number){
       }catch(e){
         const err=e instanceof UpstreamError?e:new UpstreamError('网络、解析或写入失败')
         return journal.commit({...base,success:previous?.success,failedSince:previous?.failedSince??now,cursor:previous?.cursor,
-          state:err.retryMs?'限流':'失败',detail:err.message,next:now+(err.retryMs||Math.min(300000,job.minutes*60000))},[])
+          state:err.retryMs?'限流':'失败',detail:err.message,next:clock()+(err.retryMs||Math.min(300000,job.minutes*60000))},[])
       }
     }finally{active.delete(job.key)}
   }

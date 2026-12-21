@@ -39,7 +39,7 @@ function render(){
     label.rel='noopener noreferrer'
     const btn=node('button',c.chosen?'取消选入':'选入')
     btn.onclick=()=>{
-      if(c.chosen||!canStudy||confirm('选入后自动补查公开资料并生成两份文档，使用模型和搜索配额。继续吗？'))
+      if(c.chosen||!canStudy||confirm('选入后自动补查公开资料并生成两份文档，可能产生 API 费用。继续吗？'))
         refresh({action:'select',id:c.id,chosen:!c.chosen})
     }
     card.append(node('strong','#'+(i+1)),label)
@@ -98,7 +98,7 @@ function draw(data){
       row.append(link,preview)
       if(data.studies.find(r=>r.reportId===t.reportId)===t){
         const check=node('button','立即补查')
-        check.onclick=()=>{if(confirm('使用当前日配额重新读取公开证据？'))refresh({action:'recheck',revision:data.revision,id:t.id})}
+        check.onclick=()=>{if(confirm('重新读取公开证据？会使用搜索和模型 API。'))refresh({action:'recheck',revision:data.revision,id:t.id})}
         row.append(check)
       }
     }else{
@@ -118,9 +118,17 @@ function draw(data){
     b.onclick=()=>{contextId=t.id;get('intent').value=t.name;get('intent').focus()}
     suggestions.append(b)
   }
-  get('providers').textContent=data.providers.map(p=>p.name+' · '+(!p.daily?'已关闭':p.blocked?'未配置审查':p.ready?'每日上限 '+p.daily+(p.manualOnly?' · 常规检索仅手动':''):'缺少密钥')).join('　')
+  get('providers').replaceChildren()
+  for(const p of data.providers){
+    const auth=p.authenticated===undefined?'':p.authenticated?'已配置令牌':'匿名访问'
+    const limit=p.daily===null?'本地不限次':'本地每日上限 '+p.daily
+    const phase=p.daily===0?'已关闭':p.blocked?'未配置审查':!p.ready?'缺少密钥':p.manualOnly?'常规检索仅手动':''
+    get('providers').append(node('span',[p.name,auth,limit,'今日已用 '+p.used+' 次',p.perMinute?'每分钟最多 '+p.perMinute+' 次':'',phase,
+      p.retryAt?'可重试时间 '+time(p.retryAt):''].filter(Boolean).join(' · ')),node('br'))
+  }
   get('limits').replaceChildren()
   for(const p of data.providers){
+    if(p.max===null||p.max===0)continue
     const row=node('div','','station')
     const input=node('input')
     input.type='number'
