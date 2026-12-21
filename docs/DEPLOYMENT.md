@@ -6,9 +6,11 @@
 
 用普通用户在部署机配置 Git 工作副本。需 Bash、Git、tar、flock、GNU coreutils、systemd 用户会话、npm、Node.js ≥ 24.12。不要以 root 运行。系统 Node 较旧时可单独安装新版，并将其可执行文件软链接为 `~/.local/share/tech-radar/runtime/bin/node`。脚本优先使用该路径。服务持续运行需要该账号有 linger，先执行 `loginctl show-user "$USER" -p Linger` 检查，需要时由有权限者执行 `loginctl enable-linger "$USER"`。
 
-在 Linux 工作副本内执行以下命令。
+首次在 Linux 克隆公开仓库，已有工作副本跳过前两行。
 
 ```bash
+git clone https://github.com/KAI-SHUNG/Tech-Radar.git tech-radar
+cd tech-radar
 umask 077
 mkdir -p ~/.config/tech-radar ~/.local/share/tech-radar/.data
 cp -n deploy/service.env.example ~/.config/tech-radar/service.env
@@ -32,7 +34,11 @@ ssh -N -L 127.0.0.1:4173:127.0.0.1:4173 USER@SERVER
 
 ## 后续更新与恢复
 
-只在部署机的 Git 工作副本中执行 `./update.sh`。有上游时先执行 git pull --ff-only，没有时部署已提交的 HEAD。无远端也可以在开发机用 `git bundle create release.bundle HEAD` 打包，再通过可信渠道传给部署用户。首次在 Linux 新目录中执行 `git init -b main && git fetch /path/to/release.bundle HEAD && git merge --ff-only FETCH_HEAD`。后续在工作副本执行 `./update.sh /path/to/release.bundle`，只允许快进。只接收可信代码。脚本本身升级时，本次已启动的 Bash 使用原有更新逻辑。
+在部署机的 Git 工作副本中执行 `./update.sh`。脚本从当前分支的 Git 配置读取远端和分支，默认克隆对应 origin/main。它只抓取指定分支，检查当前提交可快进到目标，再执行新版 deploy/activate.sh。未配置上游、网络失败、已跟踪文件有改动、本地领先或分叉时均在激活前退出。已在目标提交时仍可重新安装并激活，便于应用环境变更。仅部署端需要访问 GitHub 公共仓库，无需给部署服务配置写权限。
+
+从原有离线安装迁移时先运行 `git remote -v`。若没有 origin，执行 `git remote add origin https://github.com/KAI-SHUNG/Tech-Radar.git`，再执行 `git fetch origin main` 和 `git branch --set-upstream-to=origin/main main`。不要覆盖已有的其他远端。
+
+离线更新仍支持在开发机用 `git bundle create release.bundle HEAD` 打包，在部署机执行 `./update.sh /path/to/release.bundle`。只接收可信代码，校验包和快进关系后才更新。使用 `bash test/update.sh` 可在临时 Git 仓库中验证快进、离线包和异常退出，无需访问生产服务。
 
 脚本使用用户锁，在 ~/.local/share/tech-radar/releases 中从已提交源码安装锁定的生产依赖，完成后原子替换 current，重启用户服务并检查两个端口。启动失败时恢复上一个代码目录和单元文件。回滚不会撤销配置、数据库迁移或 Git 工作副本的更新。变更存储格式前停服备份 .data，保留可用版本，旧 releases 由部署者按需清理。修改环境后重新执行脚本。查看状态与日志可用以下命令。
 
